@@ -1,5 +1,7 @@
 # GeyserRefine 扩展 API
 
+[简体中文](API.md) | [English](API.en.md)
+
 GeyserRefine 暴露一个只读 API，其他 Geyser 扩展可以用它判断玩家是否来自网易客户端，并读取
 网易账号信息。
 

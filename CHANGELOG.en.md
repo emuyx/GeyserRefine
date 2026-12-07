@@ -1,0 +1,31 @@
+# Changelog
+
+[简体中文](CHANGELOG.md) | [English](CHANGELOG.en.md)
+
+## 0.1.0
+
+First public release.
+
+### Client experience
+
+- Main menu and server settings menu: quick reconnect, advancements, statistics, auxiliary settings, and interface elements.
+- Night vision, on-screen coordinates, days played, reduced mining particles, advanced tooltips, custom skulls, link warnings, and force sprint.
+- Join toast, optional packs, hit entity sound, and miss-sound toggle.
+- Spear thrust cooldown and hit/miss sounds.
+- `config.yml` controls global debug logging, night vision, spear sounds and attack-speed fix, and toast.
+- `/geyserrefine reload` hot-reloads configuration and optional packs.
+
+### NetEase Edition
+
+- RakNet v8 support and NetEase 819/860/898 codecs.
+- NetEase login chain validation, optional single-entry chains, and Floodgate compatibility.
+- Content projection for blocks, items, containers, particles, recipes, biomes, and entities.
+- Routed NetEase and international resource packs.
+- `netease.yml` provides a NetEase master switch, debug logging, client version, and other options.
+
+### Compatibility
+
+- Targets Geyser 2.12.1+ and extension API `2.12.1`.
+- `PlayerAuthInput` wraps the latest vanilla translator and follows Geyser's vehicle and input fixes.
+- Updated for Geyser's server-settings rate limit, resource pack registration API, and login flow.
+- Handles NetEase resource pack response status 5 (`DOWNLOAD_FAILED`).

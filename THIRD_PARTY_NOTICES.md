@@ -1,65 +1,55 @@
-# Third-party notices
+# 第三方声明
 
-GeyserRefine is licensed under the MIT License (see `LICENSE`). It builds on and
-redistributes data from the following projects. The MIT grant in this repository does
-not override the terms of these third parties.
+[简体中文](THIRD_PARTY_NOTICES.md) | [English](THIRD_PARTY_NOTICES.en.md)
+
+GeyserRefine 以 MIT License 发布（见 `LICENSE`）。项目基于并重新分发以下项目的部分代码和数据。
+本仓库的 MIT 授权不覆盖这些第三方条款。
 
 ## Geyser / GeyserMC
 
-- Source: <https://github.com/GeyserMC/Geyser>
-- License: MIT
-- Usage: parts of `handler/LoggingPacketHandler.java` and `handler/UpstreamHandlerBase.java`
-  are adapted from Geyser. The extension API, protocol structures and packet semantics
-  are also based on Geyser.
-- Copyright belongs to the GeyserMC contributors.
+- 来源：<https://github.com/GeyserMC/Geyser>
+- 许可：MIT
+- 用途：`handler/LoggingPacketHandler.java` 和 `handler/UpstreamHandlerBase.java` 的部分实现改编自
+  Geyser；扩展 API、协议结构和数据包语义也基于 Geyser。
+- 版权归 GeyserMC 贡献者所有。
 
 ## pinyin4j
 
-- Coordinates: `com.belerweb:pinyin4j:2.5.1`
-- Source: <https://github.com/belerweb/pinyin4j>
-- License: BSD
-- Usage: Chinese-to-pinyin transliteration for the optional `translate-netease-names`
-  feature. The library classes are bundled inside the released extension jar.
+- 坐标：`com.belerweb:pinyin4j:2.5.1`
+- 来源：<https://github.com/belerweb/pinyin4j>
+- 许可：BSD
+- 用途：为可选的 `translate-netease-names` 功能提供中文转拼音能力。库类已打包进发布版扩展 jar。
 
 ## Nukkit-MOT
 
-- Source: <https://github.com/MemoriesOfTime/Nukkit-MOT>
-- License: GNU Lesser General Public License v3.0 (LGPL-3.0)
-- Usage: the NetEase client block and item registry data shipped under
-  `src/main/resources/netease/` (`block_states_netease_819.dat`,
-  `block_states_netease_860.dat`, `runtime_item_states_netease_860.json`,
-  `item_components_netease_860.nbt`) originates from Nukkit-MOT.
+- 来源：<https://github.com/MemoriesOfTime/Nukkit-MOT>
+- 许可：GNU Lesser General Public License v3.0（LGPL-3.0）
+- 用途：`src/main/resources/netease/` 下的网易客户端方块与物品注册表数据
+  （`block_states_netease_819.dat`、`block_states_netease_860.dat`、
+  `runtime_item_states_netease_860.json`、`item_components_netease_860.nbt`）来自 Nukkit-MOT。
 
-## 布吉岛Geyser (NetEase Geyser branch) and NetEase Bedrock protocol
+## 布吉岛Geyser 与网易基岩版协议
 
-- 布吉岛Geyser (NetEase Geyser branch): <https://github.com/mc-dreamland/Geyser>
-- 网易基岩版协议 (NetEase Bedrock protocol): <https://github.com/mc-dreamland/Protocol>
-- Usage: the extension is developed and tested against this NetEase Geyser branch,
-  and its protocol knowledge / resource data comes from it. The NetEase variant of the
-  Cloudburst Protocol library (`Protocol-3.0-netease`) also originates from this
-  project.
+- 布吉岛Geyser（网易 Geyser 分支）：<https://github.com/mc-dreamland/Geyser>
+- 网易基岩版协议：<https://github.com/mc-dreamland/Protocol>
+- 用途：项目在开发与测试过程中参考了该网易 Geyser 分支及其协议知识/资源数据；网易版
+  Cloudburst Protocol 库（`Protocol-3.0-netease`）也来源于该项目。
 
-## NetEase client data
+## 网易客户端数据
 
-The remaining files under `src/main/resources/netease/` (legacy block palettes,
-creative item lists, item component/state tables, biome definitions and entity
-identifiers) were extracted from or generated using 布吉岛Geyser and NetEase Bedrock
-client registries.
+`src/main/resources/netease/` 下的其余文件（旧版方块调色板、创造栏物品列表、物品组件/状态表、
+生物群系定义和实体标识符）来自或生成自布吉岛Geyser 与网易客户端注册表。
 
-Minecraft is a trademark of Mojang Synergies AB. NetEase is a trademark of NetEase,
-Inc. This project is not affiliated with Mojang, Microsoft or NetEase. Those
-third-party client assets are not authored by this project and are not covered by
-this repository's MIT license; they are included solely for protocol compatibility.
-If you redistribute this project or its jar, you are responsible for complying with
-the applicable third-party terms.
+Minecraft 是 Mojang Synergies AB 的商标，网易版我的世界是网易公司的商标。本项目与
+Mojang、Microsoft 或网易没有官方关联。上述第三方客户端资源并非由本项目创作，也不在本仓库
+MIT 授权范围内；它们仅用于协议兼容。如果你重新分发本项目或其 jar，请自行遵守适用的第三方条款。
 
-## Reference-only sources
+## 仅作参考的源码
 
-The following are used during development but are **not** distributed with this
-repository or its releases:
+以下内容仅用于开发参考，**不**随本仓库或发布版分发：
 
-- Geyser source and standalone builds (`Geyser-master.zip`, `Geyser-Standalone.jar`)
-- Cloudburst Protocol sources (`Protocol-3.0*.zip`)
-- Nukkit-MOT source tree
-- 布吉岛Geyser source tree: <https://github.com/mc-dreamland/Geyser>
-- NetEase Bedrock protocol source tree: <https://github.com/mc-dreamland/Protocol>
+- Geyser 源码与 standalone 构建（`Geyser-master.zip`、`Geyser-Standalone.jar`）
+- Cloudburst Protocol 源码（`Protocol-3.0*.zip`）
+- Nukkit-MOT 源码树
+- 布吉岛Geyser 源码树：<https://github.com/mc-dreamland/Geyser>
+- 网易基岩版协议源码树：<https://github.com/mc-dreamland/Protocol>

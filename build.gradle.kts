@@ -79,6 +79,9 @@ tasks.jar {
     from(rootProject.file("THIRD_PARTY_NOTICES.md")) {
         into("META-INF")
     }
+    from(rootProject.file("THIRD_PARTY_NOTICES.en.md")) {
+        into("META-INF")
+    }
 }
 
 tasks.build {

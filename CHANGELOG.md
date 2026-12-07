@@ -1,5 +1,7 @@
 # Changelog
 
+[简体中文](CHANGELOG.md) | [English](CHANGELOG.en.md)
+
 ## 0.1.0
 
 首个公开发布版本。

@@ -1,5 +1,7 @@
 # GeyserRefine
 
+[简体中文](README.md) | [English](README.en.md)
+
 一个给 Geyser 用的小扩展，让基岩版玩家——包括网易版我的世界——在 Java 服务器里玩得更顺手一点 (￣▽￣)ノ
 
 它主要做两件事：
