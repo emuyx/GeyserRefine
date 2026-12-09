@@ -2,6 +2,7 @@ package com.emuyx.geyserrefine.extension.translator;
 
 import com.emuyx.geyserrefine.extension.storage.ToastSettingsStorage;
 import org.cloudburstmc.math.vector.Vector3f;
+import org.cloudburstmc.protocol.bedrock.data.InputMode;
 import org.cloudburstmc.protocol.bedrock.data.PlayerAuthInputData;
 import org.cloudburstmc.protocol.bedrock.packet.PlaySoundPacket;
 import org.cloudburstmc.protocol.bedrock.packet.PlayerAuthInputPacket;
@@ -9,9 +10,14 @@ import org.geysermc.geyser.entity.EntitySpectateHelper;
 import org.geysermc.geyser.session.GeyserSession;
 import org.geysermc.geyser.translator.protocol.PacketTranslator;
 import org.geysermc.geyser.translator.protocol.Translator;
+import org.geysermc.geyser.util.CooldownUtils;
+import org.geysermc.mcprotocollib.protocol.data.game.entity.player.GameMode;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.player.PlayerState;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundPlayerCommandPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundPunchPacket;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundSpectatorActionPacket;
 
+import java.util.OptionalInt;
 import java.util.Set;
 
 /**
@@ -20,6 +26,7 @@ import java.util.Set;
  *
  * <ul>
  *     <li>空挥音效：{@code MISSED_SWING} 时的基岩版 {@code game.player.attack.nodamage}；</li>
+ *     <li>触屏击空挥手：默认关闭，关闭时拦截 Geyser 为触屏玩家补发的挥手动画；</li>
  *     <li>强制疾跑：前进且未潜行时自动发送疾跑状态。</li>
  * </ul>
  *
@@ -50,15 +57,52 @@ public final class GeyserRefineBedrockPlayerAuthInputTranslator extends PacketTr
     public void translate(GeyserSession session, PlayerAuthInputPacket packet) {
         boolean missedSwing = packet.getInputData().contains(PlayerAuthInputData.MISSED_SWING);
 
-        // 最新 vanilla 已处理 MISSED_SWING 的 Java 侧动作与触屏挥手动画，
-        // 这里只追加 GeyserRefine 的空挥音。
-        delegate.translate(session, packet);
+        // Geyser 会为触屏玩家在击空时补发一次挥手动画，原版 BDS 不会。
+        // 个人设置默认关闭：关闭时先摘掉 MISSED_SWING 再交给 vanilla，
+        // 避免 vanilla 发送 AnimatePacket，随后补回 Java 侧的击空处理。
+        boolean suppressTouchSwing = missedSwing
+                && packet.getInputMode() == InputMode.TOUCH
+                && !touchSwingEnabled(session);
+
+        if (suppressTouchSwing) {
+            packet.getInputData().remove(PlayerAuthInputData.MISSED_SWING);
+            try {
+                delegate.translate(session, packet);
+            } finally {
+                packet.getInputData().add(PlayerAuthInputData.MISSED_SWING);
+            }
+            replayMissedSwingActions(session);
+        } else {
+            delegate.translate(session, packet);
+        }
 
         if (missedSwing) {
             playMissSoundIfEnabled(session);
         }
 
         applyForceSprint(session, packet);
+    }
+
+    private static boolean touchSwingEnabled(GeyserSession session) {
+        return storage != null && session.xuid() != null
+                && storage.getTouchSwing(session.xuid());
+    }
+
+    /**
+     * 与最新 vanilla {@code BedrockPlayerAuthInputTranslator} 的 MISSED_SWING 分支保持一致，
+     * 但不发送只针对触屏客户端的 AnimatePacket。升级 Geyser 时需要同步检查这一段。
+     */
+    private static void replayMissedSwingActions(GeyserSession session) {
+        session.setLastAirHitTick(session.getTicks());
+
+        if (session.getGameMode() == GameMode.SPECTATOR) {
+            session.sendDownstreamGamePacket(new ServerboundSpectatorActionPacket(OptionalInt.empty()));
+        } else if (session.getArmAnimationTicks() != 0 && session.getArmAnimationTicks() != 1) {
+            session.sendDownstreamGamePacket(ServerboundPunchPacket.INSTANCE);
+            session.activateArmAnimationTicking();
+        }
+
+        CooldownUtils.setCooldownHitTime(session);
     }
 
     private static void playMissSoundIfEnabled(GeyserSession session) {

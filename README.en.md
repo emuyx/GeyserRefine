@@ -33,7 +33,7 @@ You do not need to modify Geyser itself. Drop the jar into `extensions/` and you
 - Optional packs routed per client type: `both`, `international`, and `netease` directories.
 - A per-player "hit entity sound" toggle for the hit sounds added by the extension.
 - Spear thrust cooldown and hit/miss sounds; turning off "spear sounds and attack-speed fix" restores vanilla Geyser behaviour.
-- Touch swing animation is handled natively by recent Geyser versions; the extension keeps the miss-sound toggle.
+- Touch miss swing: off by default. When off, the extra swing animation Geyser sends to touch players is suppressed; it can be enabled per player in the settings.
 
 ### NetEase Edition
 

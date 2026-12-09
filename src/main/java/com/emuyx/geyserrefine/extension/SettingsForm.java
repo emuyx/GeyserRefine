@@ -34,6 +34,7 @@ public class SettingsForm {
         int langDropdownDefault = Lang.langIndex(savedLang == null ? "auto" : savedLang);
 
         boolean hitSound = storage.getHitEntitySound(xuid);
+        boolean touchSwing = storage.getTouchSwing(xuid);
         boolean muteSound = storage.getMuteNodamageSound(xuid);
         boolean optionalPack = storage.getOptionalPackEnabled(xuid);
         boolean nightVisionAvailable = GeyserRefineConfig.isNightVisionEnabled();
@@ -68,6 +69,7 @@ public class SettingsForm {
         // 客户端侧可独立生效的设置。Paper 配对相关的 preset/java-attack 已移除。
         builder.label("§6━ " + Lang.tr(lang, "sec.attack") + " ━")
                 .toggle(Lang.tr(lang, "opt.hitsound") + "｜" + Lang.tr(lang, "opt.hitsound.desc"), hitSound)
+                .toggle(Lang.tr(lang, "opt.touchswing") + "｜" + Lang.tr(lang, "opt.touchswing.desc"), touchSwing)
                 .toggle(Lang.tr(lang, "opt.mutesound") + "｜" + Lang.tr(lang, "opt.mutesound.desc"), muteSound)
                 .toggle(Lang.tr(lang, "opt.optionalpack") + "｜" + Lang.tr(lang, "opt.optionalpack.desc"), optionalPack)
                 .dropdown(Lang.tr(lang, "cooldown.indicator"), cooldownOptions, cooldownIndex);
@@ -93,6 +95,7 @@ public class SettingsForm {
 
             // 攻击区
             boolean newHitSound = response.next();
+            boolean newTouchSwing = response.next();
             boolean newMuteSound = response.next();
             boolean newOptionalPack = response.next();
             int cooldownIndexNew = ((Number) response.next()).intValue();
@@ -124,6 +127,7 @@ public class SettingsForm {
             storage.setForceSprint(xuid, newForceSprint);
 
             storage.setHitEntitySound(xuid, newHitSound);
+            storage.setTouchSwing(xuid, newTouchSwing);
             storage.setMuteNodamageSound(xuid, newMuteSound);
             storage.setOptionalPackEnabled(xuid, newOptionalPack);
 

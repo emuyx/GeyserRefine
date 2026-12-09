@@ -11,6 +11,7 @@ First public release.
 - Main menu and server settings menu: quick reconnect, advancements, statistics, auxiliary settings, and interface elements.
 - Night vision, on-screen coordinates, days played, reduced mining particles, advanced tooltips, custom skulls, link warnings, and force sprint.
 - Join toast, optional packs, hit entity sound, and miss-sound toggle.
+- Restored the per-player "touch miss swing" setting, off by default; when off, the extra swing animation Geyser sends to touch players is suppressed.
 - Spear thrust cooldown and hit/miss sounds.
 - `config.yml` controls global debug logging, night vision, spear sounds and attack-speed fix, and toast.
 - `/geyserrefine reload` hot-reloads configuration and optional packs.
