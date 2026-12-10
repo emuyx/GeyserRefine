@@ -107,7 +107,7 @@ public final class NeteaseItemFilter {
             // Identical to Nukkit-MOT's ItemComponents/item_components_898.nbt for 3.10.
             return "/netease/item_components.1_21_130.nbt";
         }
-        return "/netease/item_components.1_21_93.nbt";
+        return "/netease/item_components_netease_819.nbt";
     }
 
     public static ItemDefinition rebuild(ItemDefinition original, int protocolVersion) {
@@ -150,7 +150,8 @@ public final class NeteaseItemFilter {
             // splash/lingering potions and command_block_minecart, and drops board/chalkboard.
             json = "/netease/runtime_item_states_netease_898.json";
         } else {
-            json = "/netease/runtime_item_states.1_21_93.json";
+            // NetEase 819 client registry, shipped by Nukkit-MOT.
+            json = "/netease/runtime_item_states_netease_819.json";
         }
         String components = componentsResource(protocolVersion);
 

@@ -13,6 +13,7 @@ import com.emuyx.geyserrefine.netease.codec.packet.StoreBuySuccessPacket;
 import com.emuyx.geyserrefine.netease.codec.serializer.ConfirmSkinSerializer;
 import com.emuyx.geyserrefine.netease.codec.serializer.NeteaseAnimateSerializer;
 import com.emuyx.geyserrefine.netease.codec.serializer.NeteaseBiomeDefinitionListSerializer;
+import com.emuyx.geyserrefine.netease.codec.serializer.NeteaseClientCacheBlobStatusSerializer;
 import com.emuyx.geyserrefine.netease.codec.serializer.NeteaseCommandRequestSerializer;
 import com.emuyx.geyserrefine.netease.codec.serializer.NeteaseContainerOpenSerializer;
 import com.emuyx.geyserrefine.netease.codec.serializer.NeteaseEnchantOptionsSerializer;
@@ -39,6 +40,7 @@ import org.cloudburstmc.protocol.bedrock.data.PacketRecipient;
 import org.cloudburstmc.protocol.bedrock.packet.AnimatePacket;
 import org.cloudburstmc.protocol.bedrock.codec.BedrockCodecHelper;
 import org.cloudburstmc.protocol.bedrock.packet.BiomeDefinitionListPacket;
+import org.cloudburstmc.protocol.bedrock.packet.ClientCacheBlobStatusPacket;
 import org.cloudburstmc.protocol.bedrock.packet.ClientCacheStatusPacket;
 import org.cloudburstmc.protocol.bedrock.packet.CommandRequestPacket;
 import org.cloudburstmc.protocol.bedrock.packet.ContainerOpenPacket;
@@ -97,6 +99,8 @@ public final class NeteaseCodecs {
             .updateSerializer(PlayerAuthInputPacket.class, NeteasePlayerAuthInputSerializer.INSTANCE)
             .updateSerializer(TextPacket.class, protocolVersion >= 898 ? NeteaseTextSerializer.V898 : NeteaseTextSerializer.LEGACY)
             .updateSerializer(ClientCacheStatusPacket.class, ClientCacheStatusSerializer_v361.INSTANCE)
+            .updateSerializer(ClientCacheBlobStatusPacket.class,
+                NeteaseClientCacheBlobStatusSerializer.INSTANCE)
             .updateSerializer(PlayerEnchantOptionsPacket.class, NeteaseEnchantOptionsSerializer.INSTANCE)
             // NetEase has a status 5 (DOWNLOAD_FAILED) that Cloudburst's Status enum lacks.
             .updateSerializer(ResourcePackClientResponsePacket.class,

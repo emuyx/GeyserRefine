@@ -23,6 +23,8 @@ First public release.
 - Content projection for blocks, items, containers, particles, recipes, biomes, and entities.
 - Routed NetEase and international resource packs.
 - `netease.yml` provides a NetEase master switch, debug logging, client version, and other options.
+- Synced the latest Nukkit-MOT NetEase 819/860 block registries; 819 now uses its NetEase-native item/component tables.
+- Added a NetEase `ClientCacheBlobStatus` serializer for large blob acknowledgements during lobby loads.
 
 ### Compatibility
 
