@@ -21,14 +21,13 @@ public class GeyserRefineSetHealthTranslator extends PacketTranslator<Clientboun
     @Override
     public void translate(GeyserSession session, ClientboundSetHealthPacket packet) {
         SessionPlayerEntity entity = session.getPlayerEntity();
-        boolean wasSprinting = session.isSprinting();
         float oldHealth = entity == null ? 0f : entity.getHealth();
 
         delegate.translate(session, packet);
 
         SessionPlayerEntity updated = session.getPlayerEntity();
-        if (wasSprinting && updated != null && updated.getHealth() < oldHealth) {
-            SprintAssist.reassertAfterCombat(session, true);
+        if (updated != null && updated.getHealth() < oldHealth) {
+            SprintAssist.reassertAfterCombat(session);
         }
     }
 }

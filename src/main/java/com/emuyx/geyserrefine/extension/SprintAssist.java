@@ -9,14 +9,10 @@ import org.geysermc.mcprotocollib.protocol.data.game.entity.player.PlayerState;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.ServerboundPlayerCommandPacket;
 
 /**
- * Sustains sprint state for Bedrock players.
+ * Sustains force-sprint state for Bedrock players.
  *
- * <p>Force sprint keeps the player sprinting while moving. The optional PvP compensation
- * additionally re-asserts an already-active sprint after damage or an attack, so latency and
- * Bedrock's local sprint cancellation do not drop the Java server's sprint state.</p>
- *
- * <p>This is client-side input compensation only. Damage, reach and knockback remain fully
- * server-authoritative and cannot be changed by a Geyser extension.</p>
+ * <p>While moving, force sprint suppresses client-side STOP_SPRINTING and periodically
+ * re-asserts START_SPRINTING so server-side damage/attack cancellation does not drop it.</p>
  */
 public final class SprintAssist {
 
@@ -31,20 +27,9 @@ public final class SprintAssist {
         return storage != null && session.xuid() != null && storage.getForceSprint(session.xuid());
     }
 
-    public static boolean pvpCompensationEnabled() {
-        return GeyserRefineConfig.isPvpCompensationEnabled();
-    }
-
     public static boolean shouldSprint(PlayerAuthInputPacket packet) {
         return packet.getMotion().getY() > 0.1f
                 && !packet.getInputData().contains(PlayerAuthInputData.SNEAKING);
-    }
-
-    /**
-     * @return whether PvP compensation should preserve an already-active sprint on this input.
-     */
-    public static boolean keepSprint(GeyserSession session, PlayerAuthInputPacket packet) {
-        return pvpCompensationEnabled() && session.isSprinting() && shouldSprint(packet);
     }
 
     /** Suppress a client-initiated STOP_SPRINTING packet before vanilla handles it. */
@@ -78,12 +63,9 @@ public final class SprintAssist {
         session.setSprinting(false);
     }
 
-    /**
-     * Called after a damage or attack packet was forwarded to Java. Force sprint always
-     * re-asserts; PvP compensation only restores a sprint the player already had.
-     */
-    public static void reassertAfterCombat(GeyserSession session, boolean wasSprinting) {
-        if (forceSprintEnabled(session) || (pvpCompensationEnabled() && wasSprinting)) {
+    /** Re-assert force sprint after damage or an attack was forwarded to Java. */
+    public static void reassertAfterCombat(GeyserSession session) {
+        if (forceSprintEnabled(session)) {
             reassert(session);
         }
     }

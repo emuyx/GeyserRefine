@@ -42,22 +42,30 @@ public final class GeyserRefineConfig {
             """;
 
     private static final String PVP_COMPENSATION_BLOCK = """
-            # PvP 延迟补偿：受伤或攻击后重新确认疾跑状态，减少延迟造成的疾跑中断。
-            # 仅影响客户端输入；伤害、攻击距离和击退仍由 Java 服务器判定。
-            # PvP latency compensation: re-assert sprint after damage or attack to reduce
-            # latency-induced sprint interruption. Client-side input only; damage, reach
-            # and knockback remain server-authoritative.
+            # PvP 延迟补偿：攻击距离略超原版时，临时调整 serverbound 位置以补偿延迟造成的空刀。
+            # 这是类似 reach 的客户端补偿，可能被反作弊判定为异常移动；默认关闭。
+            # PvP latency compensation: temporarily adjusts the serverbound position for
+            # slightly out-of-range attacks to compensate for latency-induced misses.
+            # Reach-like compensation; may trigger anti-cheat movement checks. Off by default.
             pvp-compensation: false
             """;
 
+    private static final String PVP_REACH_BLOCK = """
+            # PvP 补偿允许的最大额外距离（方块），建议 0.3-0.8。
+            # Maximum extra reach used by PvP compensation (blocks); 0.3-0.8 recommended.
+            pvp-reach-extra: 0.5
+            """;
+
     private static final String DEFAULT_CONFIG = DEBUG_BLOCK + "\n" + NIGHT_VISION_BLOCK + "\n"
-            + SPEAR_FIX_BLOCK + "\n" + TOAST_BLOCK + "\n" + PVP_COMPENSATION_BLOCK;
+            + SPEAR_FIX_BLOCK + "\n" + TOAST_BLOCK + "\n"
+            + PVP_COMPENSATION_BLOCK + "\n" + PVP_REACH_BLOCK;
 
     private static volatile boolean debug;
     private static volatile boolean nightVisionEnabled = true;
     private static volatile boolean spearFixEnabled = true;
     private static volatile boolean toastEnabled = true;
     private static volatile boolean pvpCompensationEnabled = false;
+    private static volatile double pvpReachExtra = 0.5;
 
     private GeyserRefineConfig() {
     }
@@ -78,6 +86,7 @@ public final class GeyserRefineConfig {
                 appendIfMissing(additions, contents, "spear-fix-enabled", SPEAR_FIX_BLOCK);
                 appendIfMissing(additions, contents, "toast-enabled", TOAST_BLOCK);
                 appendIfMissing(additions, contents, "pvp-compensation", PVP_COMPENSATION_BLOCK);
+                appendIfMissing(additions, contents, "pvp-reach-extra", PVP_REACH_BLOCK);
                 if (additions.length() > 0) {
                     contents = contents + "\n" + additions;
                 }
@@ -90,6 +99,7 @@ public final class GeyserRefineConfig {
             spearFixEnabled = true;
             toastEnabled = true;
             pvpCompensationEnabled = false;
+            pvpReachExtra = 0.5;
 
             for (String line : contents.split("\\R")) {
                 String trimmed = line.trim();
@@ -112,6 +122,13 @@ public final class GeyserRefineConfig {
                     case "spear-fix-enabled" -> spearFixEnabled = Boolean.parseBoolean(value);
                     case "toast-enabled" -> toastEnabled = Boolean.parseBoolean(value);
                     case "pvp-compensation" -> pvpCompensationEnabled = Boolean.parseBoolean(value);
+                    case "pvp-reach-extra" -> {
+                        try {
+                            pvpReachExtra = Math.max(0.0, Math.min(2.0, Double.parseDouble(value)));
+                        } catch (NumberFormatException ignored) {
+                            // Keep default.
+                        }
+                    }
                     default -> {
                     }
                 }
@@ -163,5 +180,9 @@ public final class GeyserRefineConfig {
 
     public static boolean isPvpCompensationEnabled() {
         return pvpCompensationEnabled;
+    }
+
+    public static double getPvpReachExtra() {
+        return pvpReachExtra;
     }
 }

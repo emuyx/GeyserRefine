@@ -65,11 +65,9 @@ public final class GeyserRefineBedrockPlayerAuthInputTranslator extends PacketTr
                 && packet.getInputMode() == InputMode.TOUCH
                 && !touchSwingEnabled(session);
 
-        // Force sprint / PvP compensation: do not let the client's local STOP_SPRINTING
-        // (for example after taking damage) cancel an active sprint while still moving.
-        boolean keepSprint = SprintAssist.keepSprint(session, packet);
-        if (SprintAssist.shouldSprint(packet)
-                && (SprintAssist.forceSprintEnabled(session) || keepSprint)) {
+        // Force sprint: do not let the client's local STOP_SPRINTING (for example after
+        // taking damage) cancel an active sprint while still moving.
+        if (SprintAssist.forceSprintEnabled(session) && SprintAssist.shouldSprint(packet)) {
             SprintAssist.suppressStop(packet);
         }
 
@@ -142,27 +140,16 @@ public final class GeyserRefineBedrockPlayerAuthInputTranslator extends PacketTr
             return;
         }
 
-        boolean forceSprint = SprintAssist.forceSprintEnabled(session);
-        boolean pvpCompensation = SprintAssist.pvpCompensationEnabled();
-        if (!forceSprint && !pvpCompensation) {
+        if (!SprintAssist.forceSprintEnabled(session)) {
             return;
         }
 
-        boolean shouldSprint = SprintAssist.shouldSprint(packet);
-        if (forceSprint) {
-            if (shouldSprint) {
-                if (SprintAssist.shouldReassertNow(session)) {
-                    SprintAssist.reassert(session);
-                }
-            } else if (session.isSprinting()) {
-                SprintAssist.stop(session);
+        if (SprintAssist.shouldSprint(packet)) {
+            if (SprintAssist.shouldReassertNow(session)) {
+                SprintAssist.reassert(session);
             }
-            return;
-        }
-
-        // PvP compensation only sustains a sprint the player already had; it never starts one.
-        if (session.isSprinting() && shouldSprint && SprintAssist.shouldReassertNow(session)) {
-            SprintAssist.reassert(session);
+        } else if (session.isSprinting()) {
+            SprintAssist.stop(session);
         }
     }
 }

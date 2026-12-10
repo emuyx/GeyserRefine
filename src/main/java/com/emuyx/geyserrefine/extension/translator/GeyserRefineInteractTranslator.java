@@ -22,7 +22,6 @@ public class GeyserRefineInteractTranslator extends BedrockInteractTranslator {
 
     @Override
     public void translate(GeyserSession session, InteractPacket packet) {
-        boolean wasSprinting = session.isSprinting();
         if (packet.getAction() == InteractPacket.Action.DAMAGE) {
             // 用"最近是否戳刺过"判定矛，而非手持物品（换手后手持状态可能滞后）
             // 注意：普通攻击的命中音在 GeyserRefineInventoryTransactionTranslator 中处理
@@ -36,7 +35,7 @@ public class GeyserRefineInteractTranslator extends BedrockInteractTranslator {
         super.translate(session, packet);
 
         if (packet.getAction() == InteractPacket.Action.DAMAGE) {
-            SprintAssist.reassertAfterCombat(session, wasSprinting);
+            SprintAssist.reassertAfterCombat(session);
         }
     }
 
