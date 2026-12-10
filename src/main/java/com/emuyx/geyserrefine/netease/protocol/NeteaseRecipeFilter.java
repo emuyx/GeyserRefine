@@ -231,7 +231,7 @@ final class NeteaseRecipeFilter {
             if (recipe instanceof ShapedRecipeData shaped) {
                 return ShapedRecipeData.shaped(shaped.getId(), shaped.getWidth(), shaped.getHeight(),
                     shaped.getIngredients(), translated, shaped.getUuid(), shaped.getTag(),
-                    shaped.getPriority(), shaped.getNetId(), shaped.isAssumeSymetry(), shaped.getRequirement());
+                    shaped.getPriority(), shaped.getNetId(), shaped.isAssumeSymmetry(), shaped.getRequirement());
             }
             if (recipe instanceof ShapelessRecipeData shapeless) {
                 return ShapelessRecipeData.of(shapeless.getType(), shapeless.getId(), shapeless.getIngredients(),

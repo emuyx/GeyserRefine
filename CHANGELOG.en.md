@@ -26,7 +26,7 @@ First public release.
 
 ### Compatibility
 
-- Targets Geyser 2.12.1+ and extension API `2.12.1`.
+- Targets Geyser 2.12.2+ and extension API `2.12.2`; adapted to Bedrock 26.70.
 - `PlayerAuthInput` wraps the latest vanilla translator and follows Geyser's vehicle and input fixes.
 - Updated for Geyser's server-settings rate limit, resource pack registration API, and login flow.
 - Handles NetEase resource pack response status 5 (`DOWNLOAD_FAILED`).

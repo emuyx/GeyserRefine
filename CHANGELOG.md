@@ -26,7 +26,7 @@
 
 ### 适配
 
-- 目标 Geyser 2.12.1+，扩展 API `2.12.1`。
+- 目标 Geyser 2.12.2+，扩展 API `2.12.2`；适配 Bedrock 26.70。
 - `PlayerAuthInput` 包装最新 vanilla 翻译器，跟随 Geyser 的载具与输入修复。
 - 适配最新 Geyser 的服务器设置限流、资源包注册 API 和登录流程。
 - 网易资源包响应状态 5（`DOWNLOAD_FAILED`）兼容。

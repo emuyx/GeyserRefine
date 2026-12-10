@@ -21,7 +21,7 @@ API 类：
 id: myextension
 name: MyExtension
 main: com.example.MyExtension
-api: 2.12.1
+api: 2.12.2
 version: 1.0.0
 
 dependencies:
@@ -117,4 +117,4 @@ Collection<NeteasePlayerInfo> online = api.getOnlinePlayers();
 ## 7. 版本兼容
 
 - `GeyserRefineApi.API_VERSION` 是二进制 API 版本，当前为 `1`。
-- GeyserRefine 要求 **Geyser 2.12.1+**。
+- GeyserRefine 要求 **Geyser 2.12.2+**。

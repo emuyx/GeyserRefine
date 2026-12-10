@@ -21,7 +21,7 @@ extensions share the same API classes:
 id: myextension
 name: MyExtension
 main: com.example.MyExtension
-api: 2.12.1
+api: 2.12.2
 version: 1.0.0
 
 dependencies:
@@ -119,4 +119,4 @@ Returns `null` for non-NetEase players, before authentication completes, or when
 ## 7. Version compatibility
 
 - `GeyserRefineApi.API_VERSION` is the binary API version, currently `1`.
-- GeyserRefine requires **Geyser 2.12.1+**.
+- GeyserRefine requires **Geyser 2.12.2+**.

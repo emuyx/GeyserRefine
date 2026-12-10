@@ -1,6 +1,6 @@
 id: geyserrefine
 name: GeyserRefine
 main: com.emuyx.geyserrefine.extension.GeyserRefineExtension
-api: 2.12.1
+api: 2.12.2
 version: ${version}
 authors: [emuyx]

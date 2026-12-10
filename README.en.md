@@ -13,7 +13,7 @@ You do not need to modify Geyser itself. Drop the jar into `extensions/` and you
 
 ## Requirements
 
-- Geyser **2.12.1 or newer** (extension API `2.12.1`)
+- Geyser **2.12.2 or newer** (extension API `2.12.2`)
 - JDK 21
 - NetEase client protocols: **819 / 860 / 898** (NetEase 1.21.93 / 1.21.124 / 1.21.130)
 - International Bedrock clients follow the protocols supported by Geyser
