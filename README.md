@@ -90,7 +90,7 @@ extensions/
 |---|---|---|
 | `netease-enabled` | `true` | 网易功能总开关 |
 | `floodgate-client-version` | `"3.10"` | 向 Floodgate 报告的网易客户端版本；填 `auto` 时按协议自动选择 |
-| `text-display-name-height` | `1.4` | 文本位置不可用时的回退高度；正常会自动跟随文本展示实体的 Y 位置 |
+| `text-display-name-height` | `1.4` | 无法确定目标实体高度时的回退值；正常会按所附着/附近 NPC 实体的碰撞箱高度自动定位 |
 | `only-netease-clients` | `false` | 只允许网易客户端进入 |
 | `allow-single-chain` | `false` | 接受单段网易证书链（房间/跨服中转时使用） |
 | `trusted-relay-addresses` | `""` | 允许发送单段链的中转 IP，逗号分隔 |

@@ -91,7 +91,7 @@ Common options:
 |---|---|---|
 | `netease-enabled` | `true` | Master switch for NetEase support |
 | `floodgate-client-version` | `"3.10"` | NetEase client version reported to Floodgate; `auto` selects per protocol |
-| `text-display-name-height` | `1.4` | Fallback height when the text position is unavailable; normally follows the text display's Y offset |
+| `text-display-name-height` | `1.4` | Fallback when the target entity height is unknown; normally uses the attached/nearby NPC entity height |
 | `only-netease-clients` | `false` | Only allow NetEase clients |
 | `allow-single-chain` | `false` | Accept single-entry NetEase certificate chains (for rooms/relays) |
 | `trusted-relay-addresses` | `""` | Comma-separated relay IPs allowed to send single-chain logins |

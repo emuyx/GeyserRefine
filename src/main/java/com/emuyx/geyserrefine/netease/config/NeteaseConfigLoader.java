@@ -37,10 +37,10 @@ public final class NeteaseConfigLoader {
             """;
 
     private static final String TEXT_DISPLAY_HEIGHT_BLOCK = """
-            # 网易文本展示实体转换为命名牌时的回退高度，仅在文本位置不可用时使用。
-            # 正常情况下会使用文本展示实体自身的 Y 位置，自动适配站立/坐下/载具高度。
-            # Fallback nametag height when the text position is unavailable. Normally the
-            # text display's own Y offset is used, adapting to pose/vehicle height.
+            # 网易文本展示实体转换为命名牌时的回退高度，仅在无法确定目标实体高度时使用。
+            # 正常情况下会使用所附着/附近 NPC 实体的碰撞箱高度，自动适配站立/坐下/载具。
+            # Fallback nametag height when the target entity height is unknown. Normally the
+            # attached/nearby NPC entity's bounding-box height is used.
             text-display-name-height: 1.4
             """;
 

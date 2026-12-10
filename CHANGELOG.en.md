@@ -29,8 +29,9 @@ First public release.
   `DebugDrawer` text is bridged to the text-display armor stand's nametag, and newer debug shapes
   unsupported by NetEase v898 are dropped.
 - Fixed a null-UUID NPE in `SessionDisconnectEvent` when a NetEase session disconnects early.
-- Added `text-display-name-height` (default `1.4`) as a fallback height; NetEase nametags normally
-  follow the text display's own Y offset and adapt to standing/sitting/vehicle heights.
+- Added `text-display-name-height` (default `1.4`) as a fallback when the target entity height is
+  unknown; NetEase nametags normally use the attached/nearby NPC entity's bounding-box height and
+  adapt to standing/sitting/vehicle heights.
 - `/geyserrefine reload` is now a lightweight reload: it no longer rebuilds the NetEase listener or
   registries, so online NetEase players are not kicked; only disabling `netease-enabled` disconnects them.
 

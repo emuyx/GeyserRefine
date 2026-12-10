@@ -60,9 +60,12 @@ import org.cloudburstmc.protocol.bedrock.packet.UnlockedRecipesPacket;
 import org.cloudburstmc.protocol.bedrock.packet.UpdateBlockPacket;
 import org.cloudburstmc.protocol.bedrock.packet.UpdateSubChunkBlocksPacket;
 import org.cloudburstmc.protocol.common.util.TypeMap;
+import org.geysermc.geyser.entity.type.Entity;
 import org.geysermc.geyser.entity.type.TextDisplayEntity;
+import org.geysermc.geyser.entity.type.player.PlayerEntity;
 import org.geysermc.geyser.inventory.InventoryHolder;
 import org.geysermc.geyser.level.block.Blocks;
+import org.geysermc.geyser.session.cache.EntityCache;
 import org.geysermc.geyser.registry.type.BlockMappings;
 import org.geysermc.geyser.registry.type.GeyserBedrockBlock;
 import org.geysermc.geyser.session.GeyserSession;
@@ -120,6 +123,18 @@ public final class SpoofedUpstream extends UpstreamSession {
     private final Map<Long, String> entityFallbackNames = new ConcurrentHashMap<>();
     /** Debug-text shape ids that have been bridged to armor-stand nametags for NetEase. */
     private final Set<Long> textDisplayShapeIds = ConcurrentHashMap.newKeySet();
+    /** EntityCache.playerEntities, used to find the NPC player entity under a name text display. */
+    private static final Field PLAYER_ENTITIES_FIELD = findPlayerEntitiesField();
+
+    private static Field findPlayerEntitiesField() {
+        try {
+            Field field = EntityCache.class.getDeclaredField("playerEntities");
+            field.setAccessible(true);
+            return field;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
     /** Target codec's metadata type map, used to drop types the NetEase client cannot decode. */
     private final EntityDataTypeMap entityDataTypeMap;
     /** Set once the Java server's locator_bar gamerule has been read for this session. */
@@ -908,8 +923,7 @@ public final class SpoofedUpstream extends UpstreamSession {
                     }
                 } else {
                     textDisplayShapeIds.add(runtimeId);
-                    Float textY = text.getPosition() == null ? null : text.getPosition().getY();
-                    sendTextDisplayName(runtimeId, value, textY);
+                    sendTextDisplayName(runtimeId, value, textDisplayHeight(text, runtimeId));
                 }
             } else if (shape.getType() == null && textDisplayShapeIds.remove(runtimeId)) {
                 // A shape with a null type removes that debug shape.
@@ -918,7 +932,65 @@ public final class SpoofedUpstream extends UpstreamSession {
         }
     }
 
-    private void sendTextDisplayName(long runtimeId, String text, Float textY) {
+    /**
+     * The text display's own position is usually at the entity's feet, so using it would put the
+     * nametag at the lower body of a two-block-tall NPC. Prefer the attached vehicle/entity
+     * height, then the nearest player entity (the NPC body). This follows sitting/standing pose
+     * changes because the bounding box is updated with the pose.
+     */
+    private Float textDisplayHeight(DebugText text, long runtimeId) {
+        Long attachedId = text.getAttachedToEntityId();
+        if (attachedId != null && attachedId != runtimeId) {
+            Entity attached = session.getEntityCache().getEntityByGeyserId(attachedId);
+            if (attached != null) {
+                return attached.getBoundingBoxHeight();
+            }
+        }
+
+        Entity display = session.getEntityCache().getEntityByGeyserId(runtimeId);
+        if (display != null) {
+            PlayerEntity nearby = findNearbyPlayer(display);
+            if (nearby != null) {
+                return nearby.getBoundingBoxHeight();
+            }
+        }
+        return null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private PlayerEntity findNearbyPlayer(Entity display) {
+        if (PLAYER_ENTITIES_FIELD == null) {
+            return null;
+        }
+        try {
+            Object value = PLAYER_ENTITIES_FIELD.get(session.getEntityCache());
+            if (!(value instanceof Map<?, ?> players)) {
+                return null;
+            }
+            PlayerEntity best = null;
+            double bestDistance = 9.0; // 3 blocks horizontally
+            synchronized (players) {
+                for (Object candidate : players.values()) {
+                    if (!(candidate instanceof PlayerEntity player) || player == display) {
+                        continue;
+                    }
+                    double dx = player.position().getX() - display.position().getX();
+                    double dz = player.position().getZ() - display.position().getZ();
+                    double dy = player.position().getY() - display.position().getY();
+                    double horizontal = dx * dx + dz * dz;
+                    if (horizontal < bestDistance && Math.abs(dy) <= 3.0) {
+                        best = player;
+                        bestDistance = horizontal;
+                    }
+                }
+            }
+            return best;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private void sendTextDisplayName(long runtimeId, String text, Float targetHeight) {
         if (real.isClosed()) {
             return;
         }
@@ -934,11 +1006,11 @@ public final class SpoofedUpstream extends UpstreamSession {
             metadata.put(EntityDataTypes.NAME, text);
             metadata.put(EntityDataTypes.NAMETAG_ALWAYS_SHOW, (byte) 1);
             // Keep the armor stand body hidden. HEIGHT controls where the nametag is anchored.
-            // Prefer the text display's own Y position (which already includes sitting/pose and
-            // attached-vehicle offsets); fall back to the configured value if it is unavailable.
+            // Prefer the target NPC entity's bounding-box height so two-block-tall NPCs place
+            // the name at the head and sitting poses lower naturally.
             float nameHeight;
-            if (textY != null) {
-                nameHeight = Math.max(0f, Math.min(3f, textY));
+            if (targetHeight != null) {
+                nameHeight = Math.max(0f, Math.min(3f, targetHeight));
             } else {
                 double configured = com.emuyx.geyserrefine.netease.NeteaseModule.CONFIG == null
                     ? 1.4 : com.emuyx.geyserrefine.netease.NeteaseModule.CONFIG.textDisplayNameHeight();
