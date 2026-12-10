@@ -22,6 +22,8 @@ import org.cloudburstmc.protocol.bedrock.codec.BedrockPacketDefinition;
 import org.cloudburstmc.protocol.bedrock.codec.EntityDataTypeMap;
 import org.cloudburstmc.protocol.bedrock.data.biome.BiomeDefinitionData;
 import org.cloudburstmc.protocol.bedrock.data.biome.BiomeDefinitions;
+import org.cloudburstmc.protocol.bedrock.data.debugshape.DebugShape;
+import org.cloudburstmc.protocol.bedrock.data.debugshape.DebugText;
 import org.cloudburstmc.protocol.bedrock.data.definitions.ItemDefinition;
 import org.cloudburstmc.protocol.bedrock.data.inventory.CreativeItemData;
 import org.cloudburstmc.protocol.bedrock.data.inventory.ItemData;
@@ -32,6 +34,7 @@ import org.cloudburstmc.protocol.bedrock.packet.AddPlayerPacket;
 import org.cloudburstmc.protocol.bedrock.packet.BedrockPacket;
 import org.cloudburstmc.protocol.bedrock.packet.BiomeDefinitionListPacket;
 import org.cloudburstmc.protocol.bedrock.packet.CraftingDataPacket;
+import org.cloudburstmc.protocol.bedrock.packet.DebugDrawerPacket;
 import org.cloudburstmc.protocol.bedrock.data.inventory.ContainerSlotType;
 import org.cloudburstmc.protocol.bedrock.data.inventory.FullContainerName;
 import org.cloudburstmc.protocol.bedrock.data.inventory.itemstack.response.ItemStackResponse;
@@ -57,6 +60,7 @@ import org.cloudburstmc.protocol.bedrock.packet.UnlockedRecipesPacket;
 import org.cloudburstmc.protocol.bedrock.packet.UpdateBlockPacket;
 import org.cloudburstmc.protocol.bedrock.packet.UpdateSubChunkBlocksPacket;
 import org.cloudburstmc.protocol.common.util.TypeMap;
+import org.geysermc.geyser.entity.type.TextDisplayEntity;
 import org.geysermc.geyser.inventory.InventoryHolder;
 import org.geysermc.geyser.level.block.Blocks;
 import org.geysermc.geyser.registry.type.BlockMappings;
@@ -114,6 +118,8 @@ public final class SpoofedUpstream extends UpstreamSession {
     private final Map<Long, String> entityFallbacks = new ConcurrentHashMap<>();
     /** runtime entity id -> real name to show when a fallback entity has no name tag. */
     private final Map<Long, String> entityFallbackNames = new ConcurrentHashMap<>();
+    /** Debug-text shape ids that have been bridged to armor-stand nametags for NetEase. */
+    private final Set<Long> textDisplayShapeIds = ConcurrentHashMap.newKeySet();
     /** Target codec's metadata type map, used to drop types the NetEase client cannot decode. */
     private final EntityDataTypeMap entityDataTypeMap;
     /** Set once the Java server's locator_bar gamerule has been read for this session. */
@@ -448,6 +454,13 @@ public final class SpoofedUpstream extends UpstreamSession {
             rewriteAddEntity(addEntity);
         } else if (packet instanceof SetEntityDataPacket entityData) {
             rewriteSetEntityData(entityData);
+        } else if (packet instanceof DebugDrawerPacket debugDrawer) {
+            // The NetEase 1.21.130 client does not render debug-drawer text (Geyser 2.12.2
+            // uses it for text displays), and newer debug shape types cannot be encoded by
+            // the v898 codec. Bridge text shapes to the text-display armor stand's nametag
+            // and drop the debug packet itself.
+            rewriteDebugDrawer(debugDrawer);
+            return null;
         } else if (packet instanceof ItemStackResponsePacket responses) {
             remapResponseContainers(responses);
             if (debug()) {
@@ -866,6 +879,75 @@ public final class SpoofedUpstream extends UpstreamSession {
         // states introduced after 1.21.130 and can crash the NetEase client while loading the
         // level. Geyser leaves the palette empty for modern clients; hashed ids are resolved
         // against the client's own registry.
+    }
+
+    /**
+     * NetEase 1.21.130 ignores debug-drawer text, so text displays lose their text. Geyser 2.12.2
+     * renders text displays through {@link DebugDrawerPacket}; the underlying armor stand entity
+     * still exists with the same runtime id. Convert each text shape into a nametag update on that
+     * armor stand and drop the debug packet before it reaches the v898 codec.
+     */
+    private void rewriteDebugDrawer(DebugDrawerPacket packet) {
+        for (DebugShape shape : packet.getShapes()) {
+            long runtimeId = shape.getId();
+            if (runtimeId <= 0) {
+                continue;
+            }
+
+            if (shape instanceof DebugText text) {
+                // Only bridge real text-display entities; scripting debug-text shape ids are
+                // arbitrary and could otherwise collide with unrelated entity runtime ids.
+                if (!(session.getEntityCache().getEntityByGeyserId(runtimeId)
+                        instanceof TextDisplayEntity)) {
+                    continue;
+                }
+                String value = text.getText();
+                if (value == null || value.isBlank()) {
+                    if (textDisplayShapeIds.remove(runtimeId)) {
+                        sendTextDisplayName(runtimeId, "");
+                    }
+                } else {
+                    textDisplayShapeIds.add(runtimeId);
+                    sendTextDisplayName(runtimeId, value);
+                }
+            } else if (shape.getType() == null && textDisplayShapeIds.remove(runtimeId)) {
+                // A shape with a null type removes that debug shape.
+                sendTextDisplayName(runtimeId, "");
+            }
+        }
+    }
+
+    private void sendTextDisplayName(long runtimeId, String text) {
+        if (real.isClosed()) {
+            return;
+        }
+
+        SetEntityDataPacket data = new SetEntityDataPacket();
+        data.setRuntimeEntityId(runtimeId);
+        EntityDataMap metadata = new EntityDataMap();
+        if (text == null || text.isBlank()) {
+            metadata.put(EntityDataTypes.NAME, "");
+            metadata.put(EntityDataTypes.NAMETAG_ALWAYS_SHOW, (byte) 0);
+            metadata.setFlag(EntityFlag.CAN_SHOW_NAME, false);
+        } else {
+            metadata.put(EntityDataTypes.NAME, text);
+            metadata.put(EntityDataTypes.NAMETAG_ALWAYS_SHOW, (byte) 1);
+            // Keep the armor stand body hidden and remove the height that would push the
+            // nametag above the text display position.
+            metadata.put(EntityDataTypes.SCALE, 0f);
+            metadata.put(EntityDataTypes.WIDTH, 0f);
+            metadata.put(EntityDataTypes.HEIGHT, 0f);
+            metadata.put(EntityDataTypes.HITBOX, NbtMap.EMPTY);
+            metadata.setFlag(EntityFlag.CAN_SHOW_NAME, true);
+        }
+        data.setMetadata(metadata);
+        real.sendPacket(data);
+
+        if (debug()) {
+            com.emuyx.geyserrefine.netease.NeteaseModule.debugInfo(
+                "[NETEASE-TEXTDISPLAY] runtime=" + runtimeId
+                    + (text == null || text.isBlank() ? " cleared" : " chars=" + text.length()));
+        }
     }
 
     private void afterSend(BedrockPacket packet, boolean immediate) {

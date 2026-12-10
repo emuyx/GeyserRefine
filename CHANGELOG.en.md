@@ -25,6 +25,10 @@ First public release.
 - `netease.yml` provides a NetEase master switch, debug logging, client version, and other options.
 - Synced the latest Nukkit-MOT NetEase 819/860 block registries; 819 now uses its NetEase-native item/component tables.
 - Added a NetEase `ClientCacheBlobStatus` serializer for large blob acknowledgements during lobby loads.
+- Fixed text-display entities (multi-line NPC names) not rendering on NetEase clients: Geyser 2.12.2
+  `DebugDrawer` text is bridged to the text-display armor stand's nametag, and newer debug shapes
+  unsupported by NetEase v898 are dropped.
+- Fixed a null-UUID NPE in `SessionDisconnectEvent` when a NetEase session disconnects early.
 
 ### Compatibility
 

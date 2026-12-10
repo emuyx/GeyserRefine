@@ -25,6 +25,9 @@
 - `netease.yml` 提供网易功能总开关、调试开关、客户端版本等配置。
 - 同步最新 Nukkit-MOT 的网易 819/860 方块注册表；819 改用网易客户端专属物品/组件表。
 - 补充网易 `ClientCacheBlobStatus` 序列化器，兼容大厅加载时的大批量 blob 确认。
+- 修复网易客户端不显示文本展示实体（NPC 多行名字）的问题：把 Geyser 2.12.2 的
+  `DebugDrawer` 文本转换为文本展示实体盔甲架的命名牌，并丢弃网易 v898 不支持的新调试形状。
+- 修复网易会话提前断开时 `SessionDisconnectEvent` 因空 UUID 抛出的 NPE。
 
 ### 适配
 

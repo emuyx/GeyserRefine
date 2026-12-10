@@ -205,7 +205,10 @@ public class GeyserRefineExtension implements Extension {
         NeteaseModule.onSessionDisconnect(event);
 
         if (event.connection() instanceof GeyserSession session) {
-            toastSent.remove(session.javaUuid());
+            UUID javaUuid = session.javaUuid();
+            if (javaUuid != null) {
+                toastSent.remove(javaUuid);
+            }
             NightVisionManager.cleanup(session);
             SpearSounds.cleanup(session);
         }
