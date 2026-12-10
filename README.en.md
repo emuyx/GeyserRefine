@@ -35,9 +35,11 @@ You do not need to modify Geyser itself. Drop the jar into `extensions/` and you
 - Spear thrust cooldown and hit/miss sounds; turning off "spear sounds and attack-speed fix" restores vanilla Geyser behaviour.
 - Touch miss swing: off by default. When off, the extra swing animation Geyser sends to touch players is suppressed; it can be enabled per player in the settings.
 - Force sprint / sprint attacks are no longer cancelled by damage or attacks.
-- Optional `pvp-compensation`: temporarily adjusts the serverbound position for slightly
-  out-of-range attacks to reduce latency-induced misses. This is reach-like compensation and may
-  trigger anti-cheat movement checks; damage, target position and knockback remain server-authoritative.
+- Optional PvP latency compensation: allowed by the server in `config.yml` (allowed by default) and
+  enabled per player in their own settings (off by default). It temporarily adjusts the serverbound
+  position for slightly out-of-range attacks to reduce latency-induced misses. This is reach-like
+  compensation and may trigger anti-cheat movement checks; damage, target position and knockback
+  remain server-authoritative.
 
 ### NetEase Edition
 
@@ -86,7 +88,7 @@ extensions/
 | `night-vision-enabled` | `true` | Hides the night vision option and stops fake night vision when disabled |
 | `spear-fix-enabled` | `true` | Disables both spear sounds and the spear thrust attack-speed fix when off |
 | `toast-enabled` | `true` | Disables the join toast entirely (also requires `enabled` in `toast.yml`) |
-| `pvp-compensation` | `false` | Serverbound position compensation for slightly out-of-range attacks; may trip anti-cheat |
+| `pvp-compensation` | `true` | PvP compensation master switch; players must also enable it in their own settings (off by default) |
 | `pvp-reach-extra` | `0.5` | Maximum extra distance used by PvP compensation (blocks); 0.3–0.8 recommended |
 
 ### netease.yml

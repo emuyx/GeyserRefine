@@ -37,6 +37,8 @@ public class SettingsForm {
         boolean touchSwing = storage.getTouchSwing(xuid);
         boolean muteSound = storage.getMuteNodamageSound(xuid);
         boolean optionalPack = storage.getOptionalPackEnabled(xuid);
+        boolean pvpCompensationAvailable = GeyserRefineConfig.isPvpCompensationEnabled();
+        boolean pvpCompensation = storage.getPvpCompensation(xuid);
         boolean nightVisionAvailable = GeyserRefineConfig.isNightVisionEnabled();
 
         boolean nightVision = storage.getNightVision(xuid);
@@ -71,8 +73,11 @@ public class SettingsForm {
                 .toggle(Lang.tr(lang, "opt.hitsound") + "｜" + Lang.tr(lang, "opt.hitsound.desc"), hitSound)
                 .toggle(Lang.tr(lang, "opt.touchswing") + "｜" + Lang.tr(lang, "opt.touchswing.desc"), touchSwing)
                 .toggle(Lang.tr(lang, "opt.mutesound") + "｜" + Lang.tr(lang, "opt.mutesound.desc"), muteSound)
-                .toggle(Lang.tr(lang, "opt.optionalpack") + "｜" + Lang.tr(lang, "opt.optionalpack.desc"), optionalPack)
-                .dropdown(Lang.tr(lang, "cooldown.indicator"), cooldownOptions, cooldownIndex);
+                .toggle(Lang.tr(lang, "opt.optionalpack") + "｜" + Lang.tr(lang, "opt.optionalpack.desc"), optionalPack);
+        if (pvpCompensationAvailable) {
+            builder.toggle(Lang.tr(lang, "opt.pvpcomp") + "｜" + Lang.tr(lang, "opt.pvpcomp.desc"), pvpCompensation);
+        }
+        builder.dropdown(Lang.tr(lang, "cooldown.indicator"), cooldownOptions, cooldownIndex);
 
         builder.label("§b━ " + Lang.tr(lang, "sec.aux") + " ━");
         // 夜视在 config.yml 中被禁用时不显示该项，读取顺序也相应跳过。
@@ -98,6 +103,7 @@ public class SettingsForm {
             boolean newTouchSwing = response.next();
             boolean newMuteSound = response.next();
             boolean newOptionalPack = response.next();
+            boolean newPvpCompensation = pvpCompensationAvailable ? response.next() : pvpCompensation;
             int cooldownIndexNew = ((Number) response.next()).intValue();
 
             // 辅助
@@ -130,6 +136,9 @@ public class SettingsForm {
             storage.setTouchSwing(xuid, newTouchSwing);
             storage.setMuteNodamageSound(xuid, newMuteSound);
             storage.setOptionalPackEnabled(xuid, newOptionalPack);
+            if (pvpCompensationAvailable) {
+                storage.setPvpCompensation(xuid, newPvpCompensation);
+            }
 
             try {
                 session.getPreferencesCache().setPrefersShowCoordinates(newShowCoordinates);

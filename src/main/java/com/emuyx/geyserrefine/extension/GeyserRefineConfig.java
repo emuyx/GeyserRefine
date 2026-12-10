@@ -42,12 +42,11 @@ public final class GeyserRefineConfig {
             """;
 
     private static final String PVP_COMPENSATION_BLOCK = """
-            # PvP 延迟补偿：攻击距离略超原版时，临时调整 serverbound 位置以补偿延迟造成的空刀。
-            # 这是类似 reach 的客户端补偿，可能被反作弊判定为异常移动；默认关闭。
-            # PvP latency compensation: temporarily adjusts the serverbound position for
-            # slightly out-of-range attacks to compensate for latency-induced misses.
-            # Reach-like compensation; may trigger anti-cheat movement checks. Off by default.
-            pvp-compensation: false
+            # PvP 延迟补偿总开关。默认允许玩家在个人设置中自行开启；
+            # 实际是否生效由每个玩家的个人设置决定（个人设置默认关闭）。
+            # PvP latency compensation master switch. Players may enable it in their own
+            # settings (their personal setting is off by default).
+            pvp-compensation: true
             """;
 
     private static final String PVP_REACH_BLOCK = """
@@ -64,7 +63,7 @@ public final class GeyserRefineConfig {
     private static volatile boolean nightVisionEnabled = true;
     private static volatile boolean spearFixEnabled = true;
     private static volatile boolean toastEnabled = true;
-    private static volatile boolean pvpCompensationEnabled = false;
+    private static volatile boolean pvpCompensationEnabled = true;
     private static volatile double pvpReachExtra = 0.5;
 
     private GeyserRefineConfig() {
@@ -98,7 +97,7 @@ public final class GeyserRefineConfig {
             nightVisionEnabled = true;
             spearFixEnabled = true;
             toastEnabled = true;
-            pvpCompensationEnabled = false;
+            pvpCompensationEnabled = true;
             pvpReachExtra = 0.5;
 
             for (String line : contents.split("\\R")) {

@@ -146,7 +146,9 @@ public final class Lang {
                     Map.entry("ui.touch", "触摸控制"),
                     Map.entry("msg.uiSaved", "界面设置已更新。"),
                     Map.entry("opt.forcesprint", "强制疾跑"),
-                    Map.entry("opt.forcesprint.desc", "前进时自动疾跑")
+                    Map.entry("opt.forcesprint.desc", "前进时自动疾跑"),
+                    Map.entry("opt.pvpcomp", "PvP 延迟补偿"),
+                    Map.entry("opt.pvpcomp.desc", "仅对自己启用 reach 补偿（需服务器允许）")
             ),
             "zh_TW", Map.ofEntries(
                     Map.entry("settings.title", "基岩版綜合設定"),
@@ -220,7 +222,9 @@ public final class Lang {
                     Map.entry("ui.touch", "觸控操作"),
                     Map.entry("msg.uiSaved", "介面設定已更新。"),
                     Map.entry("opt.forcesprint", "強制疾跑"),
-                    Map.entry("opt.forcesprint.desc", "前進時自動疾跑")
+                    Map.entry("opt.forcesprint.desc", "前進時自動疾跑"),
+                    Map.entry("opt.pvpcomp", "PvP 延遲補償"),
+                    Map.entry("opt.pvpcomp.desc", "僅對自己啟用 reach 補償（需伺服器允許）")
             ),
             "en_US", Map.ofEntries(
                     Map.entry("settings.title", "Bedrock Settings"),
@@ -294,7 +298,9 @@ public final class Lang {
                     Map.entry("ui.touch", "Touch Controls"),
                     Map.entry("msg.uiSaved", "UI settings updated."),
                     Map.entry("opt.forcesprint", "Force Sprint"),
-                    Map.entry("opt.forcesprint.desc", "Auto-sprint while moving")
+                    Map.entry("opt.forcesprint.desc", "Auto-sprint while moving"),
+                    Map.entry("opt.pvpcomp", "PvP Latency Compensation"),
+                    Map.entry("opt.pvpcomp.desc", "Enable reach compensation for yourself (server must allow it)")
             ),
             "ja_JP", Map.ofEntries(
                     Map.entry("settings.title", "Bedrock 設定"),
@@ -368,7 +374,9 @@ public final class Lang {
                     Map.entry("ui.touch", "タッチ操作"),
                     Map.entry("msg.uiSaved", "UI 設定を更新しました。"),
                     Map.entry("opt.forcesprint", "強制ダッシュ"),
-                    Map.entry("opt.forcesprint.desc", "移動時に自動ダッシュ")
+                    Map.entry("opt.forcesprint.desc", "移動時に自動ダッシュ"),
+                    Map.entry("opt.pvpcomp", "PvP 遅延補償"),
+                    Map.entry("opt.pvpcomp.desc", "自分だけに reach 補償を有効化（サーバー許可が必要）")
             )
     );
 }

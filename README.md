@@ -34,7 +34,8 @@
 - 矛的戳刺冷却、命中/未命中音效；关闭“矛音效与攻速修复”后会恢复 Geyser 原版行为。
 - 触屏击空挥手：默认关闭。关闭时不播放 Geyser 为触屏玩家补发的挥手动画；需要时可在个人设置中打开。
 - 强制疾跑/疾跑攻击不再因受伤或攻击被取消。
-- 可选 `pvp-compensation`：对略超原版距离的攻击临时调整 serverbound 位置，减少延迟造成的空刀。
+- 可选 PvP 延迟补偿：服务器在 `config.yml` 中允许（默认允许），玩家再在个人设置里开启
+  （默认关闭）。开启后对略超原版距离的攻击临时调整 serverbound 位置，减少延迟造成的空刀。
   该功能类似 reach 补偿，可能被反作弊判定为异常移动；实际伤害、目标位置和击退仍由服务器判定。
 
 ### 网易版
@@ -84,7 +85,7 @@ extensions/
 | `night-vision-enabled` | `true` | 关闭后隐藏夜视设置项，并停止伪造夜视 |
 | `spear-fix-enabled` | `true` | 关闭后同时禁用矛音效和矛戳刺攻速修复 |
 | `toast-enabled` | `true` | 关闭后完全禁用加入 Toast（还要配合 `toast.yml` 的 `enabled`） |
-| `pvp-compensation` | `false` | 对略超原版距离的攻击做 serverbound 位置补偿，减少延迟空刀；可能触发反作弊 |
+| `pvp-compensation` | `true` | PvP 补偿总开关；默认允许，玩家需在个人设置中自行开启（个人默认关） |
 | `pvp-reach-extra` | `0.5` | PvP 补偿允许的最大额外距离（方块），建议 0.3–0.8 |
 
 ### netease.yml

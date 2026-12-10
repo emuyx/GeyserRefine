@@ -29,7 +29,8 @@
   `DebugDrawer` 文本转换为文本展示实体盔甲架的命名牌，并丢弃网易 v898 不支持的新调试形状。
 - 修复网易会话提前断开时 `SessionDisconnectEvent` 因空 UUID 抛出的 NPE。
 - 强制疾跑开启时，受伤或疾跑攻击后重新确认疾跑状态，不再被客户端/服务器取消。
-- 新增 `pvp-compensation`（默认关闭）与 `pvp-reach-extra`：对略超原版距离的攻击临时调整
+- 新增 PvP 延迟补偿：`pvp-compensation` 为服务器总开关（默认允许），玩家个人设置中再单独
+  开启（默认关闭）；`pvp-reach-extra` 控制最大额外距离。对略超原版距离的攻击临时调整
   serverbound 位置，减少延迟空刀；类似 reach 补偿，可能触发反作弊移动校验。
 - 新增 `text-display-name-height`（默认 `1.4`）作为无法确定目标实体高度时的回退值；网易命名牌
   正常会使用所附着/附近 NPC 实体的碰撞箱高度，自动适配站立/坐下/载具高度。

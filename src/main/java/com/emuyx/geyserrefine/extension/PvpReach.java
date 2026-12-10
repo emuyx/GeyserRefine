@@ -35,6 +35,11 @@ public final class PvpReach {
         if (!GeyserRefineConfig.isPvpCompensationEnabled() || session.isClosed()) {
             return null;
         }
+        var storage = GeyserRefineExtension.getToastStorage();
+        if (storage == null || session.xuid() == null
+                || !storage.getPvpCompensation(session.xuid())) {
+            return null;
+        }
         if (packet.getTransactionType() != InventoryTransactionType.ITEM_USE_ON_ENTITY
                 || packet.getActionType() != ACTION_ATTACK) {
             return null;

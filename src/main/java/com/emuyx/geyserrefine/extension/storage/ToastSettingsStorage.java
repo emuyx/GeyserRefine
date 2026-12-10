@@ -217,6 +217,15 @@ public class ToastSettingsStorage {
         setSetting(xuid, "force-sprint", enabled);
     }
 
+    /** Per-player PvP reach compensation; off by default, server master switch still applies. */
+    public boolean getPvpCompensation(String xuid) {
+        return getSetting(xuid, "pvp-compensation", false);
+    }
+
+    public void setPvpCompensation(String xuid, boolean enabled) {
+        setSetting(xuid, "pvp-compensation", enabled);
+    }
+
     // 界面语言（"auto" 或语言代码，如 zh_CN/en_US/zh_TW/ja_JP）
     public String getLanguage(String xuid) {
         return getSetting(xuid, "language", "auto");
