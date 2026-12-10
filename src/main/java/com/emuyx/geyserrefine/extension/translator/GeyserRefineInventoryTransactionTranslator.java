@@ -2,6 +2,7 @@ package com.emuyx.geyserrefine.extension.translator;
 
 import com.emuyx.geyserrefine.extension.GeyserRefineConfig;
 import com.emuyx.geyserrefine.extension.GeyserRefineExtension;
+import com.emuyx.geyserrefine.extension.SprintAssist;
 import com.emuyx.geyserrefine.extension.spear.SpearSounds;
 import com.emuyx.geyserrefine.extension.storage.ToastSettingsStorage;
 import org.cloudburstmc.math.vector.Vector3f;
@@ -43,6 +44,7 @@ public class GeyserRefineInventoryTransactionTranslator extends BedrockInventory
     public void translate(GeyserSession session, InventoryTransactionPacket packet) {
         boolean spearFix = GeyserRefineConfig.isSpearFixEnabled();
         boolean hitSound = hitSoundEnabled(session);
+        boolean wasSprinting = session.isSprinting();
         String spearId = spearFix ? SpearSounds.heldSpearId(session) : null;
 
         // ---- 命中音效：普通攻击 ----
@@ -74,6 +76,13 @@ public class GeyserRefineInventoryTransactionTranslator extends BedrockInventory
         }
 
         super.translate(session, packet);
+
+        // Java cancels sprint after a sprint attack. Re-assert it when force sprint or
+        // PvP compensation is active so the next hit keeps its sprint knockback.
+        if (packet.getTransactionType() == InventoryTransactionType.ITEM_USE_ON_ENTITY
+                && packet.getActionType() == ACTION_ATTACK) {
+            SprintAssist.reassertAfterCombat(session, wasSprinting);
+        }
     }
 
     private static boolean hitSoundEnabled(GeyserSession session) {

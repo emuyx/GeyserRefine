@@ -1,5 +1,6 @@
 package com.emuyx.geyserrefine.extension.translator;
 
+import com.emuyx.geyserrefine.extension.SprintAssist;
 import com.emuyx.geyserrefine.extension.storage.ToastSettingsStorage;
 import org.cloudburstmc.math.vector.Vector3f;
 import org.cloudburstmc.protocol.bedrock.data.InputMode;
@@ -64,6 +65,14 @@ public final class GeyserRefineBedrockPlayerAuthInputTranslator extends PacketTr
                 && packet.getInputMode() == InputMode.TOUCH
                 && !touchSwingEnabled(session);
 
+        // Force sprint / PvP compensation: do not let the client's local STOP_SPRINTING
+        // (for example after taking damage) cancel an active sprint while still moving.
+        boolean keepSprint = SprintAssist.keepSprint(session, packet);
+        if (SprintAssist.shouldSprint(packet)
+                && (SprintAssist.forceSprintEnabled(session) || keepSprint)) {
+            SprintAssist.suppressStop(packet);
+        }
+
         if (suppressTouchSwing) {
             packet.getInputData().remove(PlayerAuthInputData.MISSED_SWING);
             try {
@@ -80,7 +89,7 @@ public final class GeyserRefineBedrockPlayerAuthInputTranslator extends PacketTr
             playMissSoundIfEnabled(session);
         }
 
-        applyForceSprint(session, packet);
+        applySprintAssist(session, packet);
     }
 
     private static boolean touchSwingEnabled(GeyserSession session) {
@@ -128,25 +137,32 @@ public final class GeyserRefineBedrockPlayerAuthInputTranslator extends PacketTr
      * 强制疾跑：前进时自动疾跑，停止前进或潜行时停止疾跑。
      * 在 vanilla 处理完输入后执行，确保最终状态以此为准。
      */
-    private static void applyForceSprint(GeyserSession session, PlayerAuthInputPacket packet) {
-        if (storage == null || session.isClosed() || EntitySpectateHelper.isSpectating(session)) {
-            return;
-        }
-        if (!storage.getForceSprint(session.xuid())) {
+    private static void applySprintAssist(GeyserSession session, PlayerAuthInputPacket packet) {
+        if (session.isClosed() || EntitySpectateHelper.isSpectating(session)) {
             return;
         }
 
-        Set<PlayerAuthInputData> inputData = packet.getInputData();
-        boolean sneaking = inputData.contains(PlayerAuthInputData.SNEAKING);
-        boolean shouldSprint = packet.getMotion().getY() > 0.1f && !sneaking;
-        if (shouldSprint == session.isSprinting()) {
+        boolean forceSprint = SprintAssist.forceSprintEnabled(session);
+        boolean pvpCompensation = SprintAssist.pvpCompensationEnabled();
+        if (!forceSprint && !pvpCompensation) {
             return;
         }
 
-        session.sendDownstreamGamePacket(new ServerboundPlayerCommandPacket(
-                session.getPlayerEntity().javaId(),
-                shouldSprint ? PlayerState.START_SPRINTING : PlayerState.STOP_SPRINTING
-        ));
-        session.setSprinting(shouldSprint);
+        boolean shouldSprint = SprintAssist.shouldSprint(packet);
+        if (forceSprint) {
+            if (shouldSprint) {
+                if (SprintAssist.shouldReassertNow(session)) {
+                    SprintAssist.reassert(session);
+                }
+            } else if (session.isSprinting()) {
+                SprintAssist.stop(session);
+            }
+            return;
+        }
+
+        // PvP compensation only sustains a sprint the player already had; it never starts one.
+        if (session.isSprinting() && shouldSprint && SprintAssist.shouldReassertNow(session)) {
+            SprintAssist.reassert(session);
+        }
     }
 }

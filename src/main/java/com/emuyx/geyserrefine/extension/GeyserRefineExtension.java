@@ -8,6 +8,7 @@ import com.emuyx.geyserrefine.extension.translator.GeyserRefineBedrockPlayerAuth
 import com.emuyx.geyserrefine.extension.translator.GeyserRefineInteractTranslator;
 import com.emuyx.geyserrefine.extension.translator.GeyserRefineInventoryTransactionTranslator;
 import com.emuyx.geyserrefine.extension.translator.GeyserRefineServerSettingsTranslator;
+import com.emuyx.geyserrefine.extension.translator.GeyserRefineSetHealthTranslator;
 import com.emuyx.geyserrefine.extension.translator.GeyserRefineSetTimeTranslator;
 import com.emuyx.geyserrefine.netease.NeteaseModule;
 import org.cloudburstmc.protocol.bedrock.data.GameRuleData;
@@ -37,6 +38,7 @@ import org.geysermc.geyser.api.pack.option.PriorityOption;
 import org.geysermc.geyser.registry.Registries;
 import org.geysermc.geyser.session.GeyserSession;
 import org.geysermc.geyser.translator.protocol.PacketTranslator;
+import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.entity.player.ClientboundSetHealthPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.level.ClientboundSetTimePacket;
 
 import java.io.IOException;
@@ -192,6 +194,23 @@ public class GeyserRefineExtension implements Extension {
             );
         } else {
             logger().warning("Could not find the vanilla SetTime translator.");
+        }
+
+        // Restore sprint after damage for force sprint / PvP compensation.
+        PacketTranslator<?> healthOriginal =
+                Registries.JAVA_PACKET_TRANSLATORS.get(ClientboundSetHealthPacket.class);
+        if (healthOriginal instanceof GeyserRefineSetHealthTranslator) {
+            staticLogger.debug("SetHealth translator is already wrapped.");
+        } else if (healthOriginal != null) {
+            @SuppressWarnings("unchecked")
+            PacketTranslator<ClientboundSetHealthPacket> healthCast =
+                    (PacketTranslator<ClientboundSetHealthPacket>) healthOriginal;
+            Registries.JAVA_PACKET_TRANSLATORS.register(
+                    ClientboundSetHealthPacket.class,
+                    new GeyserRefineSetHealthTranslator(healthCast)
+            );
+        } else {
+            logger().warning("Could not find the vanilla SetHealth translator.");
         }
     }
 

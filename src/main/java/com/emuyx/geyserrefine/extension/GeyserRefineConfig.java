@@ -41,13 +41,23 @@ public final class GeyserRefineConfig {
             toast-enabled: true
             """;
 
-    private static final String DEFAULT_CONFIG =
-            DEBUG_BLOCK + "\n" + NIGHT_VISION_BLOCK + "\n" + SPEAR_FIX_BLOCK + "\n" + TOAST_BLOCK;
+    private static final String PVP_COMPENSATION_BLOCK = """
+            # PvP 延迟补偿：受伤或攻击后重新确认疾跑状态，减少延迟造成的疾跑中断。
+            # 仅影响客户端输入；伤害、攻击距离和击退仍由 Java 服务器判定。
+            # PvP latency compensation: re-assert sprint after damage or attack to reduce
+            # latency-induced sprint interruption. Client-side input only; damage, reach
+            # and knockback remain server-authoritative.
+            pvp-compensation: false
+            """;
+
+    private static final String DEFAULT_CONFIG = DEBUG_BLOCK + "\n" + NIGHT_VISION_BLOCK + "\n"
+            + SPEAR_FIX_BLOCK + "\n" + TOAST_BLOCK + "\n" + PVP_COMPENSATION_BLOCK;
 
     private static volatile boolean debug;
     private static volatile boolean nightVisionEnabled = true;
     private static volatile boolean spearFixEnabled = true;
     private static volatile boolean toastEnabled = true;
+    private static volatile boolean pvpCompensationEnabled = false;
 
     private GeyserRefineConfig() {
     }
@@ -67,6 +77,7 @@ public final class GeyserRefineConfig {
                 appendIfMissing(additions, contents, "night-vision-enabled", NIGHT_VISION_BLOCK);
                 appendIfMissing(additions, contents, "spear-fix-enabled", SPEAR_FIX_BLOCK);
                 appendIfMissing(additions, contents, "toast-enabled", TOAST_BLOCK);
+                appendIfMissing(additions, contents, "pvp-compensation", PVP_COMPENSATION_BLOCK);
                 if (additions.length() > 0) {
                     contents = contents + "\n" + additions;
                 }
@@ -78,6 +89,7 @@ public final class GeyserRefineConfig {
             nightVisionEnabled = true;
             spearFixEnabled = true;
             toastEnabled = true;
+            pvpCompensationEnabled = false;
 
             for (String line : contents.split("\\R")) {
                 String trimmed = line.trim();
@@ -99,6 +111,7 @@ public final class GeyserRefineConfig {
                     case "night-vision-enabled" -> nightVisionEnabled = Boolean.parseBoolean(value);
                     case "spear-fix-enabled" -> spearFixEnabled = Boolean.parseBoolean(value);
                     case "toast-enabled" -> toastEnabled = Boolean.parseBoolean(value);
+                    case "pvp-compensation" -> pvpCompensationEnabled = Boolean.parseBoolean(value);
                     default -> {
                     }
                 }
@@ -146,5 +159,9 @@ public final class GeyserRefineConfig {
 
     public static boolean isToastEnabled() {
         return toastEnabled;
+    }
+
+    public static boolean isPvpCompensationEnabled() {
+        return pvpCompensationEnabled;
     }
 }

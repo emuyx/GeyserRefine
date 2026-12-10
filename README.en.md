@@ -34,6 +34,9 @@ You do not need to modify Geyser itself. Drop the jar into `extensions/` and you
 - A per-player "hit entity sound" toggle for the hit sounds added by the extension.
 - Spear thrust cooldown and hit/miss sounds; turning off "spear sounds and attack-speed fix" restores vanilla Geyser behaviour.
 - Touch miss swing: off by default. When off, the extra swing animation Geyser sends to touch players is suppressed; it can be enabled per player in the settings.
+- Force sprint / sprint attacks are no longer cancelled by damage or attacks. The optional
+  `pvp-compensation` toggle provides the same continuity for normal sprinting. This is client-input
+  compensation only; damage, reach and knockback remain server-authoritative.
 
 ### NetEase Edition
 
@@ -82,6 +85,7 @@ extensions/
 | `night-vision-enabled` | `true` | Hides the night vision option and stops fake night vision when disabled |
 | `spear-fix-enabled` | `true` | Disables both spear sounds and the spear thrust attack-speed fix when off |
 | `toast-enabled` | `true` | Disables the join toast entirely (also requires `enabled` in `toast.yml`) |
+| `pvp-compensation` | `false` | Re-assert sprint after damage/attacks to reduce latency-induced sprint loss; client input only |
 
 ### netease.yml
 

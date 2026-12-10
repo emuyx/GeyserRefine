@@ -29,6 +29,9 @@ First public release.
   `DebugDrawer` text is bridged to the text-display armor stand's nametag, and newer debug shapes
   unsupported by NetEase v898 are dropped.
 - Fixed a null-UUID NPE in `SessionDisconnectEvent` when a NetEase session disconnects early.
+- Force sprint now re-asserts sprint after damage or a sprint attack instead of being cancelled.
+- Added `pvp-compensation` (off by default): client-side sprint continuity after damage/attacks.
+  Damage, reach, and knockback remain server-authoritative.
 - Added `text-display-name-height` (default `1.4`) as a fallback when the target entity height is
   unknown; NetEase nametags normally use the attached/nearby NPC entity's bounding-box height and
   adapt to standing/sitting/vehicle heights.
