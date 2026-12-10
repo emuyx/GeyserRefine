@@ -904,20 +904,21 @@ public final class SpoofedUpstream extends UpstreamSession {
                 String value = text.getText();
                 if (value == null || value.isBlank()) {
                     if (textDisplayShapeIds.remove(runtimeId)) {
-                        sendTextDisplayName(runtimeId, "");
+                        sendTextDisplayName(runtimeId, "", null);
                     }
                 } else {
                     textDisplayShapeIds.add(runtimeId);
-                    sendTextDisplayName(runtimeId, value);
+                    Float textY = text.getPosition() == null ? null : text.getPosition().getY();
+                    sendTextDisplayName(runtimeId, value, textY);
                 }
             } else if (shape.getType() == null && textDisplayShapeIds.remove(runtimeId)) {
                 // A shape with a null type removes that debug shape.
-                sendTextDisplayName(runtimeId, "");
+                sendTextDisplayName(runtimeId, "", null);
             }
         }
     }
 
-    private void sendTextDisplayName(long runtimeId, String text) {
+    private void sendTextDisplayName(long runtimeId, String text, Float textY) {
         if (real.isClosed()) {
             return;
         }
@@ -932,13 +933,20 @@ public final class SpoofedUpstream extends UpstreamSession {
         } else {
             metadata.put(EntityDataTypes.NAME, text);
             metadata.put(EntityDataTypes.NAMETAG_ALWAYS_SHOW, (byte) 1);
-            // Keep the armor stand body hidden. HEIGHT controls where the nametag is anchored;
-            // 0 placed it at the NPC's lower body, so use a configurable head-level height.
-            double nameHeight = com.emuyx.geyserrefine.netease.NeteaseModule.CONFIG == null
-                ? 1.4 : com.emuyx.geyserrefine.netease.NeteaseModule.CONFIG.textDisplayNameHeight();
+            // Keep the armor stand body hidden. HEIGHT controls where the nametag is anchored.
+            // Prefer the text display's own Y position (which already includes sitting/pose and
+            // attached-vehicle offsets); fall back to the configured value if it is unavailable.
+            float nameHeight;
+            if (textY != null) {
+                nameHeight = Math.max(0f, Math.min(3f, textY));
+            } else {
+                double configured = com.emuyx.geyserrefine.netease.NeteaseModule.CONFIG == null
+                    ? 1.4 : com.emuyx.geyserrefine.netease.NeteaseModule.CONFIG.textDisplayNameHeight();
+                nameHeight = (float) configured;
+            }
             metadata.put(EntityDataTypes.SCALE, 0f);
             metadata.put(EntityDataTypes.WIDTH, 0f);
-            metadata.put(EntityDataTypes.HEIGHT, (float) nameHeight);
+            metadata.put(EntityDataTypes.HEIGHT, nameHeight);
             metadata.put(EntityDataTypes.HITBOX, NbtMap.EMPTY);
             metadata.setFlag(EntityFlag.CAN_SHOW_NAME, true);
         }

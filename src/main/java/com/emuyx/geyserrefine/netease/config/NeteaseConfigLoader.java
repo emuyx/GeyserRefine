@@ -37,8 +37,10 @@ public final class NeteaseConfigLoader {
             """;
 
     private static final String TEXT_DISPLAY_HEIGHT_BLOCK = """
-            # 网易文本展示实体（NPC 多行名字）转换为命名牌时的垂直高度，默认 1.4。
-            # Vertical height for NetEase text-display nametags (multi-line NPC names).
+            # 网易文本展示实体转换为命名牌时的回退高度，仅在文本位置不可用时使用。
+            # 正常情况下会使用文本展示实体自身的 Y 位置，自动适配站立/坐下/载具高度。
+            # Fallback nametag height when the text position is unavailable. Normally the
+            # text display's own Y offset is used, adapting to pose/vehicle height.
             text-display-name-height: 1.4
             """;
 
