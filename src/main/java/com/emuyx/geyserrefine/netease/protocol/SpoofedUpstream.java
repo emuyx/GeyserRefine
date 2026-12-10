@@ -932,11 +932,13 @@ public final class SpoofedUpstream extends UpstreamSession {
         } else {
             metadata.put(EntityDataTypes.NAME, text);
             metadata.put(EntityDataTypes.NAMETAG_ALWAYS_SHOW, (byte) 1);
-            // Keep the armor stand body hidden and remove the height that would push the
-            // nametag above the text display position.
+            // Keep the armor stand body hidden. HEIGHT controls where the nametag is anchored;
+            // 0 placed it at the NPC's lower body, so use a configurable head-level height.
+            double nameHeight = com.emuyx.geyserrefine.netease.NeteaseModule.CONFIG == null
+                ? 1.4 : com.emuyx.geyserrefine.netease.NeteaseModule.CONFIG.textDisplayNameHeight();
             metadata.put(EntityDataTypes.SCALE, 0f);
             metadata.put(EntityDataTypes.WIDTH, 0f);
-            metadata.put(EntityDataTypes.HEIGHT, 0f);
+            metadata.put(EntityDataTypes.HEIGHT, (float) nameHeight);
             metadata.put(EntityDataTypes.HITBOX, NbtMap.EMPTY);
             metadata.setFlag(EntityFlag.CAN_SHOW_NAME, true);
         }

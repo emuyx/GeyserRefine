@@ -29,6 +29,8 @@ First public release.
   `DebugDrawer` text is bridged to the text-display armor stand's nametag, and newer debug shapes
   unsupported by NetEase v898 are dropped.
 - Fixed a null-UUID NPE in `SessionDisconnectEvent` when a NetEase session disconnects early.
+- Added `text-display-name-height` (default `1.4`) to tune NetEase text-display nametags so
+  names do not appear at the NPC's lower body.
 
 ### Compatibility
 

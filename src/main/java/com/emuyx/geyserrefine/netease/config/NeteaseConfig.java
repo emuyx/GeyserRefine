@@ -12,6 +12,7 @@ public final class NeteaseConfig {
 
     private boolean neteaseEnabled = true;
     private String floodgateClientVersion = "3.10";
+    private double textDisplayNameHeight = 1.4;
     private boolean onlyNeteaseClients;
     private String disconnectMessage = "This server only accepts NetEase clients.";
     private boolean debugMode;
@@ -35,6 +36,10 @@ public final class NeteaseConfig {
 
     public String floodgateClientVersion() {
         return floodgateClientVersion;
+    }
+
+    public double textDisplayNameHeight() {
+        return textDisplayNameHeight;
     }
 
     public boolean onlyNeteaseClients() {
@@ -107,6 +112,10 @@ public final class NeteaseConfig {
 
     void setFloodgateClientVersion(String value) {
         this.floodgateClientVersion = value;
+    }
+
+    void setTextDisplayNameHeight(double value) {
+        this.textDisplayNameHeight = value;
     }
 
     void setOnlyNeteaseClients(boolean value) {

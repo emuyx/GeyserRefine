@@ -36,7 +36,14 @@ public final class NeteaseConfigLoader {
             floodgate-client-version: "3.10"
             """;
 
-    private static final String DEFAULT_CONFIG = MASTER_SWITCH_BLOCK + "\n" + FLOODGATE_VERSION_BLOCK + """
+    private static final String TEXT_DISPLAY_HEIGHT_BLOCK = """
+            # 网易文本展示实体（NPC 多行名字）转换为命名牌时的垂直高度，默认 1.4。
+            # Vertical height for NetEase text-display nametags (multi-line NPC names).
+            text-display-name-height: 1.4
+            """;
+
+    private static final String DEFAULT_CONFIG = MASTER_SWITCH_BLOCK + "\n" + FLOODGATE_VERSION_BLOCK
+            + "\n" + TEXT_DISPLAY_HEIGHT_BLOCK + """
 
             # 是否只允许网易客户端连接。
             # false（默认）：国际版、网易版、Java 玩家都可以进入。
@@ -149,6 +156,11 @@ public final class NeteaseConfigLoader {
                 contents = contents + "\n" + FLOODGATE_VERSION_BLOCK;
                 changed = true;
             }
+            // 旧配置没有文本展示命名牌高度项：补上默认值。
+            if (!hasKey(contents, "text-display-name-height")) {
+                contents = contents + "\n" + TEXT_DISPLAY_HEIGHT_BLOCK;
+                changed = true;
+            }
             if (changed) {
                 Files.writeString(file, contents, StandardCharsets.UTF_8);
             }
@@ -203,6 +215,14 @@ public final class NeteaseConfigLoader {
             switch (key) {
                 case "netease-enabled" -> config.setNeteaseEnabled(parseBoolean(value));
                 case "floodgate-client-version" -> config.setFloodgateClientVersion(value);
+                case "text-display-name-height" -> {
+                    try {
+                        config.setTextDisplayNameHeight(
+                            Math.max(0.0, Math.min(3.0, Double.parseDouble(value))));
+                    } catch (NumberFormatException ignored) {
+                        // Keep default.
+                    }
+                }
                 case "only-netease-clients" -> config.setOnlyNeteaseClients(parseBoolean(value));
                 case "disconnect-message" -> {
                     if (!value.isBlank()) {
