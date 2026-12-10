@@ -106,7 +106,9 @@ The rest of the options have bilingual comments in `netease.yml`.
 ```
 
 Hot-reloads `config.yml`, `toast.yml`, `netease.yml`, and `opt_packs`, and refreshes night vision for online players.
-Run `geyserrefine reload` from the console; in-game it requires the `geyserrefine.command.reload` permission.
+The NetEase listener/registries are not rebuilt, so online NetEase players are not kicked; only disabling
+`netease-enabled` disconnects existing NetEase sessions. Run `geyserrefine reload` from the console; in-game
+it requires the `geyserrefine.command.reload` permission.
 
 ## Resource packs
 

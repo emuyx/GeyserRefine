@@ -30,6 +30,8 @@
 - 修复网易会话提前断开时 `SessionDisconnectEvent` 因空 UUID 抛出的 NPE。
 - 新增 `text-display-name-height`（默认 `1.4`）作为文本位置不可用时的回退高度；网易命名牌正常
   会跟随文本展示实体自身的 Y 位置，自动适配站立/坐下/载具高度。
+- `/geyserrefine reload` 改为轻量热重载：不再重建网易监听器或注册表，在线网易玩家不会被强制断开；
+  只有关闭 `netease-enabled` 时才断开现有网易会话。
 
 ### 适配
 

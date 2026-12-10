@@ -31,6 +31,8 @@ First public release.
 - Fixed a null-UUID NPE in `SessionDisconnectEvent` when a NetEase session disconnects early.
 - Added `text-display-name-height` (default `1.4`) as a fallback height; NetEase nametags normally
   follow the text display's own Y offset and adapt to standing/sitting/vehicle heights.
+- `/geyserrefine reload` is now a lightweight reload: it no longer rebuilds the NetEase listener or
+  registries, so online NetEase players are not kicked; only disabling `netease-enabled` disconnects them.
 
 ### Compatibility
 

@@ -73,6 +73,9 @@ public final class NeteaseServerInitializer extends RakServerInitializer {
         try {
             bedrockServerSession.setLogging(geyser.config().debugMode());
             boolean netease = raknetVersion(bedrockServerSession.getPeer().getChannel()) == NETEASE_RAKNET_VERSION;
+            // Read the current config so /geyserrefine reload can apply only-netease-clients and
+            // debug-mode without rebuilding the listener.
+            NeteaseConfig activeConfig = NeteaseModule.CONFIG != null ? NeteaseModule.CONFIG : config;
 
             // 总开关关闭后，旧监听器可能仍然存在；此时拒绝新的网易连接。
             if (netease && !NeteaseModule.isEnabled()) {
@@ -80,8 +83,8 @@ public final class NeteaseServerInitializer extends RakServerInitializer {
                 return;
             }
 
-            if (!netease && NeteaseModule.isEnabled() && config.onlyNeteaseClients()) {
-                bedrockServerSession.disconnect(config.disconnectMessage());
+            if (!netease && NeteaseModule.isEnabled() && activeConfig.onlyNeteaseClients()) {
+                bedrockServerSession.disconnect(activeConfig.disconnectMessage());
                 return;
             }
 
@@ -108,7 +111,7 @@ public final class NeteaseServerInitializer extends RakServerInitializer {
 
             if (netease) {
                 bedrockServerSession.setPacketHandler(new NeteaseUpstreamHandler(geyser, session));
-                if (config.debugMode()) {
+                if (activeConfig.debugMode()) {
                     installOutboundTrace(bedrockServerSession.getPeer().getChannel());
                 }
             } else {

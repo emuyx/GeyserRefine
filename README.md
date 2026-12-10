@@ -105,7 +105,8 @@ extensions/
 ```
 
 热重载 `config.yml`、`toast.yml`、`netease.yml` 和 `opt_packs`，并刷新在线玩家的夜视状态。
-控制台直接输入 `geyserrefine reload`；游戏内需要 `geyserrefine.command.reload` 权限。
+网易监听器/注册表不会重建，在线网易玩家不会被踢；只有关闭 `netease-enabled` 时才会断开现有
+网易会话。控制台直接输入 `geyserrefine reload`；游戏内需要 `geyserrefine.command.reload` 权限。
 
 ## 资源包
 
