@@ -128,6 +128,28 @@ it requires the `geyserrefine.command.reload` permission.
 `packs` and `opt_packs` both support `.zip` and `.mcpack`. Optional packs also require the player to enable
 "optional resource packs" in their settings.
 
+### Standalone combat resource pack
+
+`resourcepack/` contains the source of the standalone international Bedrock resource pack (Java-like
+first-person swing/cooldown-raise animations, spear raise animations, the full-cooldown crosshair
+indicator and high-version combat sounds). It is **not bundled into `GeyserRefine.jar`**;
+`resourcepack-netease/` is the NetEase 1.21.x branch (no 26.70+ entity format, spear or kinetic
+queries). The build separately produces:
+
+- `build/resourcepacks/GeyserRefineCombatPack.mcpack` (international)
+- `build/resourcepacks/GeyserRefineCombatPack-Netease.mcpack` (NetEase)
+
+Recommended layout: put the international pack in `extensions/geyserrefine/packs/international/` and
+the NetEase pack in `extensions/geyserrefine/packs/netease/` (routed per client type, HIGH priority
+above Geyser's integrated pack).
+
+- The full-cooldown crosshair indicator requires Geyser's integrated pack to stay enabled
+  (`enable-integrated-pack: true`) and this pack to load with higher priority than it (Geyser
+  `packs/`, `geyserrefine/packs/*`, or `opt_packs/` all work).
+- The extension detects the combat pack by UUID per session; only then does it send crosshair
+  indicator state and gate its supplementary strong-hit sound by attack strength. A client-local-only
+  installation cannot be detected by the extension.
+
 ## API for other extensions
 
 See [API.en.md](API.en.md). The extension id is `geyserrefine`, and the API package is
@@ -141,7 +163,9 @@ JDK 21 is required:
 ./gradlew clean build
 ```
 
-The output is `build/libs/GeyserRefine.jar`.
+The output is `build/libs/GeyserRefine.jar`, plus separate standalone combat resource packs at
+`build/resourcepacks/GeyserRefineCombatPack.mcpack` (international) and
+`build/resourcepacks/GeyserRefineCombatPack-Netease.mcpack` (NetEase), neither included in the jar.
 
 Geyser, Cloudburst Protocol, Netty, fastutil, Gson, and other runtime dependencies are provided by Geyser
 and are not bundled. The only bundled third-party library is `pinyin4j`, used for optional Chinese-to-pinyin

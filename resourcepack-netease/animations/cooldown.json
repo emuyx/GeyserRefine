@@ -1,0 +1,296 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.cooldown.axe": {
+			"animation_length": 1.0417,
+			"bones": {
+				"rightArm": {
+					"rotation": {
+						"0.0": {
+							"post": [
+								0,
+								0,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"1.0417": {
+							"post": [
+								0,
+								0,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						}
+					},
+					"position": {
+						"0.0": {
+							"post": [
+								0,
+								-12,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"1.0417": {
+							"post": [
+								0,
+								0,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		},
+		// 剑的抬手 / 冷却动画。
+		// 上升时长 = 冷却时长 - 下降时长：
+		//   Java 剑攻速 1.6 -> 冷却 1/1.6 = 0.625s；下降(挥砍)固定 6 tick = 0.3s
+		//   -> 上升 0.325s
+		// 作者原值是 0.3（≈ 0.325），说明他本来就是按这个公式算的，这里精确到 0.325。
+		"animation.cooldown.sword": {
+			"animation_length": 0.325,
+			"bones": {
+				"rightArm": {
+					"rotation": {
+						"0.0": {
+							"post": [
+								0,
+								0,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.325": {
+							"post": [
+								0,
+								0,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						}
+					},
+					"position": {
+						"0.0": {
+							"post": [
+								0,
+								-18,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						},
+						"0.325": {
+							"post": [
+								0,
+								0,
+								0
+							],
+							"lerp_mode": "catmullrom"
+						}
+					}
+				}
+			}
+		},
+		"animation.cooldown.mace": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 2,
+			"loop_delay": "0",
+			"bones": {
+				"rightArm": {
+					"position": {
+						"2": [
+							0,
+							0,
+							0
+						],
+						"0.0": [
+							0,
+							-22,
+							0
+						]
+					}
+				}
+			}
+		},
+		// ===================================================================
+		// 抬手 / 冷却动画（斧 与 工具）
+		//
+		// 形状逐字照抄上面的 animation.cooldown.axe —— rightArm.position.y 由 -12 抬到 0，
+		// catmullrom 缓动 —— 每条只改 animation_length。因为「上升快慢」就由这个长度决定。
+		//
+		// 换算依据（两条都来自 Java）：
+		//   冷却时长 = 1 / 攻击速度
+		//   上升时长 = 冷却时长 - 下降时长；下降即挥砍本身，Java 固定 6 tick = 0.3 秒
+		//
+		//   斧 木/石        攻速 0.8 -> 冷却 1.25  -> 上升 0.95
+		//   斧 铁           攻速 0.9 -> 冷却 1.111 -> 上升 0.811
+		//   斧 铜/金/钻/下界  攻速 1.0 -> 冷却 1.0   -> 上升 0.7
+		//   镐              攻速 1.2 -> 冷却 0.833 -> 上升 0.533
+		//   锹              攻速 1.0 -> 冷却 1.0   -> 上升 0.7
+		//   锄 木/石/铜/金   攻速 1.0 -> 冷却 1.0   -> 上升 0.7
+		//   锄 铁           攻速 3.0 -> 冷却 0.333 -> 上升 0.033
+		//   锄 钻/下界       攻速 4.0 -> 冷却 0.25（比挥砍 0.3 还短，公式算出为负）
+		// ===================================================================,
+		// 斧 · 木/石（Java 攻速 0.8）
+		"animation.cooldown.axe_speed_080": {
+			"animation_length": 0.95,
+			"bones": {
+				"rightArm": {
+					"rotation": {
+						"0.0": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" },
+						"0.95": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					},
+					"position": {
+						"0.0": { "post": [ 0, -18, 0 ], "lerp_mode": "catmullrom" },
+						"0.95": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					}
+				}
+			}
+		},
+		// 斧 · 铁（Java 攻速 0.9）
+		"animation.cooldown.axe_speed_090": {
+			"animation_length": 0.811,
+			"bones": {
+				"rightArm": {
+					"rotation": {
+						"0.0": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" },
+						"0.811": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					},
+					"position": {
+						"0.0": { "post": [ 0, -18, 0 ], "lerp_mode": "catmullrom" },
+						"0.811": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					}
+				}
+			}
+		},
+		// 斧 · 铜/金/钻/下界（Java 攻速 1.0）
+		"animation.cooldown.axe_speed_100": {
+			"animation_length": 0.7,
+			"bones": {
+				"rightArm": {
+					"rotation": {
+						"0.0": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" },
+						"0.7": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					},
+					"position": {
+						"0.0": { "post": [ 0, -18, 0 ], "lerp_mode": "catmullrom" },
+						"0.7": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					}
+				}
+			}
+		},
+		// 镐 · 全材质（Java 攻速 1.2）
+		"animation.cooldown.tool_pickaxe": {
+			"animation_length": 0.5333,
+			"bones": {
+				"rightArm": {
+					"rotation": {
+						"0.0": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" },
+						"0.5333": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					},
+					"position": {
+						"0.0": { "post": [ 0, -18, 0 ], "lerp_mode": "catmullrom" },
+						"0.5333": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					}
+				}
+			}
+		},
+		// 锹 · 全材质，与 锄 · 木/石/铜/金（Java 攻速 1.0）
+		"animation.cooldown.tool_default": {
+			"animation_length": 0.7,
+			"bones": {
+				"rightArm": {
+					"rotation": {
+						"0.0": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" },
+						"0.7": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					},
+					"position": {
+						"0.0": { "post": [ 0, -18, 0 ], "lerp_mode": "catmullrom" },
+						"0.7": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					}
+				}
+			}
+		},
+		// 锄 · 铁（Java 攻速 3.0）
+		"animation.cooldown.hoe_iron": {
+			"animation_length": 0.0333,
+			"bones": {
+				"rightArm": {
+					"rotation": {
+						"0.0": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" },
+						"0.0333": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					},
+					"position": {
+						"0.0": { "post": [ 0, -18, 0 ], "lerp_mode": "catmullrom" },
+						"0.0333": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					}
+				}
+			}
+		},
+		// 锄 · 钻石/下界合金：Java 攻速 4.0 -> 冷却 0.25 秒，比挥砍本身（0.3 秒）还短，
+		// 按公式上升时长为负。Java 里这种快武器是下一次挥砍直接接上、没有抬手过程。
+		// 这里仍给 0.05 秒下限，纯粹为避免手臂硬回弹；要严格照 Java 就把这条
+		// 连同 controller 里的 hoe_gem 分支一起删掉。,
+		// 锄 · 钻/下界（Java 公式为负，取 0.05 下限）
+		"animation.cooldown.hoe_gem": {
+			"animation_length": 0.05,
+			"bones": {
+				"rightArm": {
+					"rotation": {
+						"0.0": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" },
+						"0.05": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					},
+					"position": {
+						"0.0": { "post": [ 0, -18, 0 ], "lerp_mode": "catmullrom" },
+						"0.05": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					}
+				}
+			}
+		},
+
+		// 三叉戟 · Java 攻速 1.1 -> 冷却 1/1.1 = 0.909s -> 上升 0.909 - 0.3 = 0.609s
+		// 原包的斧头冷却判定里捎带了三叉戟，但那条判定是死的（tag 不存在），
+		// 所以三叉戟一直没有上升动画；3.0.12 拆斧时我把它摘了出来，这里单独补上。
+		"animation.cooldown.trident": {
+			"animation_length": 0.6091,
+			"bones": {
+				"rightArm": {
+					"rotation": {
+						"0.0": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" },
+						"0.6091": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					},
+					"position": {
+						"0.0": { "post": [ 0, -18, 0 ], "lerp_mode": "catmullrom" },
+						"0.6091": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					}
+				}
+			}
+		},
+
+		// 空手专用抬手。形状同 tool_default（rightArm.position.y 由 -18 抬到 0，
+		// catmullrom 缓动），只改长度。
+		//
+		// 时长依据：Java 空手攻速 4.0 -> 冷却 1/4.0 = 0.25 秒，是本包所有武器/工具里最快的。
+		// 严格按「上升 = 冷却 - 0.3」算应为负值（0.25 < 挥砍 0.3），
+		// 即 Java 里空手根本来不及抬手、下一次挥砍直接接上。
+		// 上升时长按「冷却 - 下落」拆出：0.25 - 0.15(下落) = 0.10 秒。
+		//
+		// 独立成一条是为了不动 tool_default —— 锹与木/石/铜/金锄和它共用，那些已确认过。
+		"animation.cooldown.hand": {
+			"animation_length": 0.10,
+			"bones": {
+				"rightArm": {
+					"rotation": {
+						"0.0": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" },
+						"0.10": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					},
+					"position": {
+						"0.0": { "post": [ 0, -18, 0 ], "lerp_mode": "catmullrom" },
+						"0.10": { "post": [ 0, 0, 0 ], "lerp_mode": "catmullrom" }
+					}
+				}
+			}
+		}
+	}
+}

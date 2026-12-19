@@ -1,5 +1,8 @@
 package com.emuyx.geyserrefine.extension;
 
+import com.emuyx.geyserrefine.extension.combat.AttackStrength;
+import com.emuyx.geyserrefine.extension.combat.CombatIndicatorManager;
+import com.emuyx.geyserrefine.extension.combat.CombatPackSupport;
 import com.emuyx.geyserrefine.extension.handler.CustomBlockBreakHandler;
 import com.emuyx.geyserrefine.extension.loader.OptionalPackLoader;
 import com.emuyx.geyserrefine.extension.spear.SpearSounds;
@@ -224,6 +227,9 @@ public class GeyserRefineExtension implements Extension {
         NeteaseModule.onSessionDisconnect(event);
 
         if (event.connection() instanceof GeyserSession session) {
+            CombatIndicatorManager.stop(session);
+            CombatPackSupport.clear(session);
+            AttackStrength.clear(session);
             UUID javaUuid = session.javaUuid();
             if (javaUuid != null) {
                 toastSent.remove(javaUuid);
@@ -245,6 +251,10 @@ public class GeyserRefineExtension implements Extension {
 
         GeyserConnection connection = event.connection();
         if (!(connection instanceof GeyserSession session)) return;
+
+        // Starts a lightweight tick loop; it only does work when the combat resource pack
+        // is loaded for this session.
+        CombatIndicatorManager.start(session);
 
         String xuid = session.xuid();
         UUID javaUuid = session.javaUuid();
@@ -287,27 +297,26 @@ public class GeyserRefineExtension implements Extension {
         GeyserConnection connection = event.connection();
         if (!(connection instanceof GeyserSession session)) return;
         String xuid = session.xuid();
-        if (xuid == null) return;
-        boolean enabled = toastStorage.getOptionalPackEnabled(xuid);
-        if (!enabled) {
-            return;
-        }
-
-        boolean netease = NeteaseModule.isNetease(session);
-        for (ResourcePack pack : optionalPackLoader.getPacks(netease)) {
-            boolean alreadyRegistered = event.resourcePacks().stream()
-                    .anyMatch(rp -> rp.manifest().header().uuid().equals(pack.manifest().header().uuid()));
-            if (!alreadyRegistered) {
-                try {
-                    event.register(pack, PriorityOption.NORMAL);
-                } catch (Exception e) {
-                    logger().debug("Failed to register optional pack "
-                            + pack.manifest().header().uuid() + ": " + e.getMessage());
+        if (xuid != null && toastStorage.getOptionalPackEnabled(xuid)) {
+            boolean netease = NeteaseModule.isNetease(session);
+            for (ResourcePack pack : optionalPackLoader.getPacks(netease)) {
+                boolean alreadyRegistered = event.resourcePacks().stream()
+                        .anyMatch(rp -> rp.manifest().header().uuid().equals(pack.manifest().header().uuid()));
+                if (!alreadyRegistered) {
+                    try {
+                        event.register(pack, PriorityOption.NORMAL);
+                    } catch (Exception e) {
+                        logger().debug("Failed to register optional pack "
+                                + pack.manifest().header().uuid() + ": " + e.getMessage());
+                    }
                 }
             }
+            logger().debug("Registered optional packs for " + session.javaUsername()
+                    + " (netease=" + netease + ")");
         }
-        logger().debug("Registered optional packs for " + session.javaUsername()
-                + " (netease=" + netease + ")");
+
+        // Must run after all pack registration so routed/optional packs are included.
+        CombatPackSupport.detectAndRemember(event, session);
     }
 
     /**

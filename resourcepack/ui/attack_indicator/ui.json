@@ -1,0 +1,197 @@
+// Based on GeyserIntegratedPack ui/attack_indicator/ui.json
+// (adapted from https://github.com/AnotherSeawhite/sweepnslash/blob/main/packs/RP/ui/sweepnslash/cooldown.json)
+// GeyserRefine: adds the Java-style full attack indicator shown when the attack cooldown
+// is full and the crosshair is on a living entity. Driven by GeyserRefine through the
+// shared #tip_text channel ("geyseropt:combat:full" / "geyseropt:combat:none").
+
+{
+    "namespace": "attack_indicator",
+    "cooldown_layout": {
+        "type": "image",
+        "layer": 2,
+        "$clip_max": 16.0,
+        "clips_children": false,
+        "clip_pixelperfect": true,
+        "bindings": [
+            {
+                "binding_type": "view",
+                "source_control_name": "data_control",
+                "resolve_sibling_scope": true,
+                "source_property_name": "(#preserved_text - $update_string)",
+                "target_property_name": "#texto"
+            },
+            {
+                "binding_type": "view",
+                "source_property_name": "(#texto - ('%.4s' * #texto))",
+                "target_property_name": "#texttonumber"
+            },
+            {
+                "binding_type": "view",
+                "source_property_name": "(#texttonumber * 1)",
+                "target_property_name": "#ratio"
+            },
+            {
+                "binding_type": "view",
+                "source_property_name": "(($clip_max - #ratio) / $clip_max)",
+                "target_property_name": "#clip_ratio"
+            },
+            {
+                "binding_type": "view",
+                "source_property_name": "(('%.3s' * #texto) = $prefix_string)",
+                "target_property_name": "#visible"
+            }
+        ]
+    },
+    "cooldown_crosshair": {
+        "type": "panel",
+        "size": [
+            16,
+            4
+        ],
+        "anchor_from": "bottom_middle",
+        "anchor_to": "top_middle",
+        "$prefix_string": "crs",
+        "controls": [
+            {
+                "data_control@attack_indicator.data_control": {}
+            },
+            {
+                "cooldown_crosshair_layout@attack_indicator.cooldown_layout": {
+                    "texture": "textures/geyser/ui/crosshair_attack_indicator_progress",
+                    "alpha": 0.5,
+                    "clip_direction": "left",
+                    "controls": [
+                        {
+                            "bar_bg": {
+                                "type": "image",
+                                "texture": "textures/geyser/ui/crosshair_attack_indicator_background",
+                                "alpha": 0.5,
+                                "layer": -1
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    },
+    "cooldown_hotbar": {
+        "type": "panel",
+        "size": [
+            18,
+            18
+        ],
+        "offset": [
+            4,
+            0
+        ],
+        "anchor_from": "right_middle",
+        "anchor_to": "left_middle",
+        "$prefix_string": "htb",
+        "controls": [
+            {
+                "data_control@attack_indicator.data_control": {}
+            },
+            {
+                "cooldown_hotbar_layout@attack_indicator.cooldown_layout": {
+                    "texture": "textures/geyser/ui/hotbar_attack_indicator_progress",
+                    "clip_direction": "down",
+                    "controls": [
+                        {
+                            "bar_bg": {
+                                "type": "image",
+                                "texture": "textures/geyser/ui/hotbar_attack_indicator_background",
+                                "layer": -1
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    },
+    // GeyserRefine: reads #tip_text for our own combat state channel.
+    "combat_data_control": {
+        "type": "panel",
+        "size": [
+            0,
+            0
+        ],
+        "bindings": [
+            {
+                "binding_name": "#tip_text",
+                "binding_name_override": "#combat_text",
+                "binding_condition": "always"
+            }
+        ]
+    },
+    // GeyserRefine: Java-style full attack indicator. The vanilla sprite is 16x16 with the
+    // 16x4 full bar in its top rows. Use the exact same placement/alpha as Geyser's
+    // cooldown_crosshair (anchor_from bottom_middle -> anchor_to top_middle, alpha 0.5),
+    // so its top 4 rows overlay the progress bar directly below the crosshair.
+    "combat_ready_crosshair": {
+        "type": "image",
+        "size": [
+            16,
+            16
+        ],
+        "anchor_from": "bottom_middle",
+        "anchor_to": "top_middle",
+        "offset": [
+            0,
+            0
+        ],
+        "alpha": 0.5,
+        "layer": 3,
+        "texture": "textures/geyserrefine/ui/crosshair_attack_indicator_full",
+        "bindings": [
+            {
+                "binding_type": "view",
+                "source_control_name": "combat_data_control",
+                "resolve_sibling_scope": true,
+                "source_property_name": "((#combat_text - 'geyseropt:combat:') = 'full')",
+                "target_property_name": "#visible"
+            }
+        ]
+    },
+    "cooldown_ui": {
+        "type": "panel",
+        "$update_string": "geyseropt:cooldown:",
+        "size": [
+            "100%",
+            "100%"
+        ],
+        "controls": [
+            {
+                "cooldown_crosshair@attack_indicator.cooldown_crosshair": {}
+            },
+            {
+                "combat_data_control@attack_indicator.combat_data_control": {}
+            },
+            {
+                "combat_ready_crosshair@attack_indicator.combat_ready_crosshair": {}
+            }
+        ]
+    },
+    "data_control": {
+        "type": "panel",
+        "size": [
+            0,
+            0
+        ],
+        "bindings": [
+            {
+                "binding_name": "#tip_text",
+                "binding_condition": "always"
+            },
+            {
+                "binding_name": "#tip_text",
+                "binding_name_override": "#preserved_text",
+                "binding_condition": "visibility_changed"
+            },
+            {
+                "binding_type": "view",
+                "source_property_name": "(not (#tip_text = #preserved_text) and not ((#tip_text - $update_string) = #tip_text))",
+                "target_property_name": "#visible"
+            }
+        ]
+    }
+}

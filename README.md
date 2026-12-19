@@ -124,6 +124,25 @@ extensions/
 `packs` 和 `opt_packs` 都支持 `.zip` 与 `.mcpack`。可选材质还需要玩家在设置里打开
 “可选资源包”开关。
 
+### 独立战斗资源包
+
+`resourcepack/` 是国际版独立的 Bedrock 资源包源码（仿 Java 第一人称挥砍/抬手动画、矛抬起
+动画、满冷却准星指示与高版本战斗音效），**不会打包进 `GeyserRefine.jar`**；`resourcepack-netease/`
+是适配网易 1.21.x 的分支（移除 26.70+ 实体格式、矛与 kinetic 查询等网易不支持内容）。构建时
+分别产出：
+
+- `build/resourcepacks/GeyserRefineCombatPack.mcpack`（国际版）
+- `build/resourcepacks/GeyserRefineCombatPack-Netease.mcpack`（网易版）
+
+部署建议：国际版放进 `extensions/geyserrefine/packs/international/`，网易版放进
+`extensions/geyserrefine/packs/netease/`（`.mcpack`/`.zip`，自动分流且 HIGH 优先级高于
+Geyser 集成包）。
+
+- 满冷却准星指示需要 Geyser 集成资源包保持启用（`enable-integrated-pack: true`），且本包
+  优先级高于 Geyser 集成包（放在 Geyser `packs/`、`geyserrefine/packs/*` 或 `opt_packs/` 均可）。
+- 插件通过资源包 UUID 判断该会话是否加载了战斗包；只有加载后才会发送准星指示状态并启用
+  按攻击强度门控的补充强击音。纯客户端本地安装无法被插件感知。
+
 ## 给其他扩展的 API
 
 见 [API.md](API.md)。扩展 id 是 `geyserrefine`，API 包是
@@ -137,7 +156,9 @@ extensions/
 ./gradlew clean build
 ```
 
-产物在 `build/libs/GeyserRefine.jar`。
+产物在 `build/libs/GeyserRefine.jar`，同时单独产出独立战斗资源包
+`build/resourcepacks/GeyserRefineCombatPack.mcpack`（国际版）与
+`build/resourcepacks/GeyserRefineCombatPack-Netease.mcpack`（网易版），都不包含在 jar 内。
 
 Geyser、Cloudburst Protocol、Netty、fastutil、Gson 等运行时依赖都由 Geyser 提供，不会打包进
 jar；唯一打包的第三方库是用于中文名转拼音的 `pinyin4j`。

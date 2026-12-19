@@ -1,0 +1,29 @@
+{
+    "format_version": 2,
+    "header": {
+        "name": "§lGeyserRefine Combat Pack §r§7(网易版)",
+        "description": "GeyserRefine 网易版战斗资源包：仿 Java 第一人称挥砍/抬手动画、Java 满冷却准星指示、高版本战斗音效与 Java 战斗音效；适配网易基岩版 1.21.93 / 1.21.124 / 1.21.130。",
+        "uuid": "9d3f5a1b-4c6e-4d7f-8a9b-0c1d2e3f4a5b",
+        "version": [
+            1,
+            0,
+            4
+        ],
+        "min_engine_version": [
+            1,
+            21,
+            0
+        ]
+    },
+    "modules": [
+        {
+            "type": "resources",
+            "uuid": "a4e6b2c3-5d7f-4e8a-9b0c-1d2e3f4a5b6c",
+            "version": [
+                1,
+                0,
+                4
+            ]
+        }
+    ]
+}

@@ -1,0 +1,141 @@
+{
+  "format_version": "1.20.20",
+  "sound_definitions": {
+    "game.player.attack.strong": {
+      "category": "player",
+      "max_distance": null,
+      "min_distance": null,
+      "sounds": [
+        {
+          "name": "sounds/geyserrefine/attack/strong1",
+          "volume": 0.6
+        },
+        {
+          "name": "sounds/geyserrefine/attack/strong2",
+          "volume": 0.6
+        },
+        {
+          "name": "sounds/geyserrefine/attack/strong3",
+          "volume": 0.6
+        },
+        {
+          "name": "sounds/geyserrefine/attack/strong4",
+          "volume": 0.6
+        },
+        {
+          "name": "sounds/geyserrefine/attack/strong5",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/geyserrefine/attack/strong6",
+          "volume": 0.7
+        }
+      ],
+      "subtitle": "subtitles.entity.player.attack.strong"
+    },
+    "game.player.attack.nodamage": {
+      "category": "player",
+      "max_distance": null,
+      "min_distance": null,
+      "sounds": [
+        {
+          "name": "sounds/geyserrefine/attack/weak1",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/geyserrefine/attack/weak2",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/geyserrefine/attack/weak3",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/geyserrefine/attack/weak4",
+          "volume": 0.7
+        }
+      ],
+      "subtitle": "subtitles.entity.player.attack.weak"
+    },
+    "game.player.attack.critical": {
+      "category": "player",
+      "max_distance": null,
+      "min_distance": null,
+      "sounds": [
+        {
+          "name": "sounds/geyserrefine/attack/crit1",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/geyserrefine/attack/crit2",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/geyserrefine/attack/crit3",
+          "volume": 0.7
+        }
+      ],
+      "subtitle": "subtitles.entity.player.attack.crit"
+    },
+    "geyseropt:entity.player.attack.sweep": {
+      "category": "player",
+      "max_distance": null,
+      "min_distance": null,
+      "sounds": [
+        {
+          "name": "sounds/geyserrefine/attack/sweep1",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/geyserrefine/attack/sweep2",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/geyserrefine/attack/sweep3",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/geyserrefine/attack/sweep4",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/geyserrefine/attack/sweep5",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/geyserrefine/attack/sweep6",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/geyserrefine/attack/sweep7",
+          "volume": 0.7
+        }
+      ],
+      "subtitle": "subtitles.entity.player.attack.sweep"
+    },
+    "geyseropt:entity.player.attack.knockback": {
+      "category": "player",
+      "max_distance": null,
+      "min_distance": null,
+      "sounds": [
+        {
+          "name": "sounds/geyserrefine/attack/knockback1",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/geyserrefine/attack/knockback2",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/geyserrefine/attack/knockback3",
+          "volume": 0.7
+        },
+        {
+          "name": "sounds/geyserrefine/attack/knockback4",
+          "volume": 0.7
+        }
+      ],
+      "subtitle": "subtitles.entity.player.attack.knockback"
+    }
+  }
+}

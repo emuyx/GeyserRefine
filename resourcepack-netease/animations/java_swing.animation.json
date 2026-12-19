@@ -1,0 +1,238 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+
+		// ===================================================================
+		// 第三人称：Java HumanoidModel.setupAttackAnimation 的逐项移植
+		//
+		// 原版 Bedrock 的 animation.player.attack.rotations 用的是
+		//   sin((1 - (1-t)^4) * 180) 形状 + 多段振荡
+		// 而 Java 用的是
+		//   body.yRot = sin(sqrt(t) * 2PI) * 0.2
+		//   手臂 xRot -= sin((1-(1-t)^4)*PI) * 1.2 + sin(t*PI) * -(head.xRot - 0.7) * 0.75
+		//   手臂 yRot += body.yRot * 3
+		//   手臂 zRot += sin(t*PI) * -0.4
+		//
+		// 相位已核对：原版变量
+		//   variable.attack_body_rot_y = sin(360 * sqrt(attack_time)) * 10
+		// 正是 Java body.yRot 的移植（0.2 rad = 11.4592 度，原版取了整 10 度），
+		// 说明 Bedrock 的 attack_time 与 Java 的 attackAnim 同相位（挥砍开始 0 -> 结束 1），
+		// 因此 Java 公式可以直接照搬，无需翻转。
+		//
+		// 单位换算：Java 弧度 * 57.29578 = 角度；1.2 rad = 68.75494 度，0.4 rad = 22.91832 度，
+		//          0.7 rad = 40.10704 度。
+		// 位置换算：Bedrock 动画的 position/rotation 是叠加在基准姿势上的「增量」，
+		//          而 Java 的 rightArm.x / z 是绝对赋值。Java 默认 rightArm.x = -5、z = 0
+		//          （leftArm 为 +5 / 0），故增量 = 5.0 * (1 - cos(body.yRot))。
+		// ===================================================================
+		"animation.player.attack.rotations": {
+			"loop": true,
+			"bones": {
+				"body": {
+					"rotation": [ 0, "math.sin(math.sqrt(variable.attack_time) * 360.0) * 11.45916", 0 ]
+				},
+				"rightarm": {
+					"position": [
+						"5.0 * (1.0 - math.cos(math.sin(math.sqrt(variable.attack_time) * 360.0) * 11.45916 * 0.0174533))",
+						0,
+						"math.sin(math.sin(math.sqrt(variable.attack_time) * 360.0) * 11.45916 * 0.0174533) * 5.0"
+					],
+					"rotation": [
+						"-(math.sin((1.0 - math.pow(1.0 - variable.attack_time, 4.0)) * 180.0) * 68.75494 + math.sin(variable.attack_time * 180.0) * -(query.target_x_rotation - 40.10704) * 0.75)",
+						"math.sin(math.sqrt(variable.attack_time) * 360.0) * 11.45916 * 3.0",
+						"math.sin(variable.attack_time * 180.0) * -22.91832"
+					]
+				},
+				"leftarm": {
+					"position": [
+						"-5.0 * (1.0 - math.cos(math.sin(math.sqrt(variable.attack_time) * 360.0) * 11.45916 * 0.0174533))",
+						0,
+						"-math.sin(math.sin(math.sqrt(variable.attack_time) * 360.0) * 11.45916 * 0.0174533) * 5.0"
+					],
+					"rotation": [
+						"math.sin(math.sqrt(variable.attack_time) * 360.0) * 11.45916",
+						"math.sin(math.sqrt(variable.attack_time) * 360.0) * 11.45916",
+						0
+					]
+				}
+			}
+		},
+
+		// ===================================================================
+		// 第一人称 · 通用物品（覆写原版 animation.player.first_person.attack_rotation）
+		//
+		// 数值逐项照搬原包作者已验证过的那条剑挥砍
+		// （attack_rotations.json 的 animation.player.first_person.attack_rotation_custom_sword），
+		// 幅度一个数都没改。原因见下。
+		//
+		// 为什么不再自己写：
+		//   Java 第一人称挥砍的关键观感是「手臂向下扫出屏幕底部再收回来」。
+		//   作者那条剑动画里 position.y = lerp(0,-10,t)，单项下沉 10 个单位，
+		//   这正是「落到屏幕之下」的来源。我先前自创的版本 y 只有 ±3.2 且先朝上，
+		//   完全没有向下的分量 —— 于是镐/锹/锄根本不往屏幕下方走，
+		//   可见弧线被压缩，看起来就是「挥动过快」。
+		//   而且我把 sin(sqrt(t)*180)、sin(sqrt(t)*360)、sin(t*180) 三种相位混在
+		//   同一条动画里（峰值分别在 t=0.25 / 0.0625 / 0.5），各通道不同步，
+		//   这本身就是「下落到一半突然跳一下」的成因。
+		//
+		// 既然作者这条曲线你已确认「能下落到屏幕之下、符合 Java 观感」，
+		// 就让它成为所有手持物的唯一挥砍 —— 这也正是 Java 的做法：
+		// 它对本体的所有物品使用同一套挥砍动画，不按物品分类。
+		// ===================================================================
+		"animation.player.first_person.attack_rotation": {
+			"loop": true,
+			"animation_length": 0.5,
+			"bones": {
+				"rightarm": {
+					"rotation": {
+						"0": [
+							"0",
+							"math.clamp((variable.attack_time-0.1)/0.3,0,1)*80*(1-math.clamp((variable.attack_time-0.5)/0.5,0,1))",
+							"math.clamp((variable.attack_time-0.1)/0.3,0,1)*-50*(1-math.clamp((variable.attack_time-0.5)/0.5,0,1))"
+						]
+					},
+					"position": {
+						"0": [
+							"(math.lerp(0,-4,math.clamp(variable.attack_time/0.5,0,1))*(1-math.clamp((variable.attack_time-0.5)/0.5,0,1)))+(math.lerp(-4,0,math.clamp((variable.attack_time-0.5)/0.5,0,1)))",
+							// 下沉深度就这一个数字。作者原值 -10，按反馈两次下调：-14 再降到 -18。
+							// 想再深/再浅只改这里；改大后注意别让手臂整场都停在屏幕外。
+							"math.lerp(0,-18,math.clamp(variable.attack_time,0,1))",
+							"0"
+						]
+					}
+				}
+			}
+		},
+
+		// 注：工具类（镐 / 锹 / 锄）不在这里单开动画。
+		// 它们直接复用下面这把斧头的 animation.player.first_person.attack_rotation_custom_axe
+		// —— 那个是本资源包作者写的、手感已经调好的 Java 味挥砍，
+		// 由控制器把它们归到同一个分支（见 controller.animation.player.first_person_attack）。
+		// 先前我在这里自创过一套「下劈」数值，属于没有依据的手感发明，已移除。
+
+		// ===================================================================
+		// 第一人称 · 空手
+		//
+		// 数值全部取自 1.21.6 客户端 gxe.class(= ItemInHandRenderer) 的字节码，
+		// 反汇编命令：javap -p -c gxe.class
+		//
+		// 位移（renderPlayerArm 开头）：
+		//     f6 = -0.4 * sin(sqrt(s) * PI)     -> X
+		//     f7 =  0.2 * sin(sqrt(s) * 2PI)    -> Y
+		//     f8 = -0.2 * sin(s) * PI)          -> Z
+		//   ×16 得 Bedrock 单位：-6.4 / 3.2 / -3.2
+		//   注意：空手与手持物品在 Java 里用的是同一组系数，
+		//   我先前凭记忆写的 -0.3/0.4/-0.4 是错的，这里已改正。
+		//
+		// 旋转：Java 依次施加 Y、X、Z、Y 四次四元数旋转
+		//     Y += i * (45 + f5 * -20)      f5 = sin(s^2 * PI)
+		//     X += i * f6r * -20            f6r = sin(sqrt(s) * PI)
+		//     Z +=     f6r * -80
+		//     Y += i * -45
+		//   两次 Y 同轴可合并（+45 与 -45 相消），净值：
+		//     X = -20 * sin(sqrt(s) * PI)
+		//     Y = -20 * sin(s^2 * PI)
+		//     Z = -80 * sin(sqrt(s) * PI)
+		//   我先前自创的是 -20 / +70 / -20（Y 符号错、Z 幅度差 4 倍）。
+		//
+		// 三条曲线在 t=0 与 t=1 都归零，因此不产生静止姿势位移。
+		// ===================================================================
+		"animation.player.first_person.attack_rotation_custom_hand": {
+			"loop": true,
+			"bones": {
+				"rightarm": {
+					"position": [
+						"-6.4 * math.sin(math.sqrt(variable.attack_time) * 180.0)",
+						"3.2 * math.sin(math.sqrt(variable.attack_time) * 360.0)",
+						// Z 轴符号与 Java 相反。依据：参考包 JavaHVB v1.4.0 的 map_hold_attack
+						// 里同样的 Java 位移写作 -sin(t*180) * -3.2，即 +3.2*sin(t*180)；
+						// 而 X、Y 两项与该参考包完全一致。只有 Z 相反，属坐标系约定差异。
+						"3.2 * math.sin(variable.attack_time * 180.0)"
+					],
+					"rotation": [
+						"-20.0 * math.sin(math.sqrt(variable.attack_time) * 180.0)",
+						"-20.0 * math.sin(variable.attack_time * variable.attack_time * 180.0)",
+						// 同上，Z 取反
+						"80.0 * math.sin(math.sqrt(variable.attack_time) * 180.0)"
+					]
+				}
+			}
+		},
+
+		// ===================================================================
+		// 第一人称 · Java 风格手臂姿势（纯增量，仅空手时叠加）
+		//
+		// 数值取自参考包 Java HVB v1.4.0（by ElFlxen）的 empty_hand：
+		//     position [13.0, -7.8, 11.0]   rotation [100, -40, 110]
+		// Bedrock 原版是 position [13.5, -10, 12]  rotation [95, -45, 115]，
+		// 这里写的是两者之差，由实体在空手时叠加到 empty_hand 之上。
+		//
+		// 为什么要拆成增量、而不是直接改 empty_hand：
+		//   rightitem 是 rightarm 的子骨骼，直接改 empty_hand 会连带位移手持物品，
+		//   而本包平面附件的握持位置是按原值调的，改完物品就错位了。
+		//   拆成「仅空手叠加」后，手持物品完全不受影响。
+		//
+		// 对照表：
+		//               position              rotation
+		//   Bedrock 原版  [13.5, -10, 12]      [95, -45, 115]
+		//   Java 风格     [13.0, -7.8, 11.0]   [100, -40, 110]
+		//   增量(本动画)  [-0.5, 2.2, -1.0]    [5, 5, -5]
+		// ===================================================================
+		"animation.player.first_person.java_arm_pose": {
+			"loop": true,
+			"bones": {
+				"rightarm": {
+					"position": [
+						-0.5,
+						2.2,
+						-1.0
+					],
+					"rotation": [
+						5.0,
+						5.0,
+						-5.0
+					]
+				}
+			}
+		},
+
+		// ===================================================================
+		// 第一人称 · 空手挥砍（Bedrock 原版，支点在肩）
+		//
+		// 数值逐字照抄 Bedrock 原版的 animation.player.first_person.attack_rotation。
+		// 本包把这个 ID 覆写成了通用物品挥砍，所以这里另存一份供空手使用。
+		//
+		// 为什么空手不能用我先前那条 attack_rotation_custom_hand：
+		//   Java 的挥砍旋转是在 translateToHand 之后施加的 —— 以「手」为原点旋转；
+		//   而 Bedrock 的 rightarm.rotation 是骨骼变换 —— 以「肩」为支点旋转。
+		//   把 Java 的旋转数值搬到 Bedrock 骨骼上，支点就错了，
+		//   表现为像从手臂末端（手）而不是内侧（肩）在转。
+		//   这条路走不通，不是数值问题而是支点语义不同。
+		//
+		// 参考包 Java HVB v1.4.0 也是这个做法：它只改手臂「姿势」，挥砍完全沿用原版。
+		// ===================================================================
+		"animation.player.first_person.attack_rotation_vanilla": {
+			"loop": true,
+			"bones": {
+				"rightarm": {
+					"position": [
+						"math.clamp(-15.5 * math.sin(variable.first_person_item_rotation_factor * variable.attack_time * 112.0), -7.0, 999.0) * math.sin(variable.first_person_item_rotation_factor * variable.attack_time * 112.0)",
+						// 下沉深度与手持物一致（-18），不再用原版那个「沉到 -7.5 又自己回位」的式子。
+						// 这样空手也变成「沉到低处 -> 抬手」两段结构：抬手由 cooldown_hand 控制器负责。
+						// 下落只占挥砍的前半段（attack_time 到 0.5 就到底）。
+						// Java 挥砍约 0.3 秒，所以下落约 0.15 秒 —— 与「上升 0.10 秒」配对拆出，
+						// 两者相加 = 0.25 秒 = Java 空手冷却。
+						// 用 attack_time/0.5 而非固定时间轴，好处是随实际挥砍时长等比缩放。
+						"math.lerp(0,-18,math.clamp(variable.attack_time/0.5,0,1))",
+						"math.sin(variable.first_person_item_rotation_factor * variable.attack_time * 120.0) * 1.75"
+					],
+					"rotation": [
+						"math.sin(variable.first_person_item_rotation_factor * (1.0 - variable.attack_time) * (1.0 - variable.attack_time) * 280.0) * -60.0",
+						"math.sin(variable.first_person_item_rotation_factor * (1.0 - variable.attack_time) * (1.0 - variable.attack_time) * 280.0) * 40.0",
+						"math.sin(variable.first_person_item_rotation_factor * (1.0 - variable.attack_time) * (1.0 - variable.attack_time) * 280.0) * 20.0"
+					]
+				}
+			}
+		}
+	}
+}

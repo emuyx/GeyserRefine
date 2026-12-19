@@ -1,0 +1,29 @@
+{
+    "format_version": 2,
+    "header": {
+        "name": "§lGeyserRefine Combat Pack §r§7(魔改动画 + Java 战斗补全)",
+        "description": "在 Blurry's Crossplay Animations 2.0 魔改版基础上补充矛抬手、Java 满冷却准星指示与高版本战斗音效。需 GeyserRefine 插件配合准星指示。",
+        "uuid": "6a1f3c9e-2b7d-4e5a-9c8f-1d2e3f4a5b6c",
+        "version": [
+            3,
+            3,
+            0
+        ],
+        "min_engine_version": [
+            1,
+            21,
+            0
+        ]
+    },
+    "modules": [
+        {
+            "type": "resources",
+            "uuid": "7b2e4d0f-3c8e-4f6b-8d9a-2e3f4a5b6c7d",
+            "version": [
+                3,
+                3,
+                0
+            ]
+        }
+    ]
+}

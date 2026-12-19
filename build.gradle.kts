@@ -84,6 +84,27 @@ tasks.jar {
     }
 }
 
+// Standalone Bedrock combat resource pack (Java-like hand animations, full attack
+// indicator UI and Java combat sounds). Kept outside src/main/resources so it is
+// never bundled into GeyserRefine.jar; players install the resulting .mcpack as a
+// normal server resource pack.
+val combatResourcePack by tasks.registering(Zip::class) {
+    group = "build"
+    description = "Builds the standalone GeyserRefine Combat resource pack (international)."
+    archiveFileName.set("GeyserRefineCombatPack.mcpack")
+    destinationDirectory.set(layout.buildDirectory.dir("resourcepacks"))
+    from(rootProject.file("resourcepack"))
+}
+
+// NetEase-specific branch of the combat resource pack (Bedrock 1.21.93 / 1.21.124 / 1.21.130).
+val combatResourcePackNetease by tasks.registering(Zip::class) {
+    group = "build"
+    description = "Builds the standalone GeyserRefine Combat resource pack (NetEase)."
+    archiveFileName.set("GeyserRefineCombatPack-Netease.mcpack")
+    destinationDirectory.set(layout.buildDirectory.dir("resourcepacks"))
+    from(rootProject.file("resourcepack-netease"))
+}
+
 tasks.build {
-    dependsOn(tasks.jar)
+    dependsOn(tasks.jar, combatResourcePack, combatResourcePackNetease)
 }

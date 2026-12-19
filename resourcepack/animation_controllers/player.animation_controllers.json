@@ -1,0 +1,312 @@
+{
+	"format_version": "1.10.0",
+	"animation_controllers": {
+		"controller.animation.player.crossbow": {
+			"initial_state": "default",
+			"states": {
+				"charge": {
+					"animations": [
+						"third_person_crossbow_equipped"
+					],
+					"transitions": [
+						{
+							"default": "query.get_equipped_item_name!='crossbow'||(query.item_remaining_use_duration<=0&&!query.item_is_charged)"
+						},
+						{
+							"hold": "query.item_is_charged"
+						}
+					]
+				},
+				"default": {
+					"transitions": [
+						{
+							"hold": "query.item_is_charged"
+						},
+						{
+							"charge": "query.item_remaining_use_duration>0"
+						}
+					]
+				},
+				"hold": {
+					"animations": [
+						{
+							"crossbow_hold": "!(query.blocking&&query.get_equipped_item_name('off_hand')=='shield')"
+						}
+					],
+					"transitions": [
+						{
+							"default": "query.get_equipped_item_name!='crossbow'||(query.item_remaining_use_duration<=0&&!query.item_is_charged)"
+						},
+						{
+							"charge": "query.item_remaining_use_duration>0"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.player.first_person_attack": {
+			"initial_state": "default",
+			"states": {
+				"default": {
+					"animations": [
+						// 斧 / 三叉戟 / 镐 / 锹 / 锄 刻意不挂 attack_rotation_custom_axe，改走通用挥砍。
+						//
+						// 原因：原包里斧分支的条件是 tag 'minecraft:is_axe' / 'minecraft:is_trident'，
+						// 而这类 tag 在当前游戏数据里查不到（与 'minecraft:is_sword' 同样查不到），
+						// 所以原包从未真正播放过作者的斧头动画 —— 斧一直走的是通用回退挥砍。
+						// 等我把物品短名兜底补上、斧分支首次真正生效后，作者那条曲线的缺陷才暴露：
+						// clamp((t-0.1)/0.05) 让它在挥砍前 5% 就转满 50 度，-21*t^1.2 又单调不归零。
+						// 我先后用「端点归零」和「正弦弧线」两种改法都没修对（都被反馈出新瞬跳），
+						// 所以不再自创数值，直接回到原包的实际行为：与其它物品共用同一记挥砍。
+						// 这也符合 Java 本体 —— 它对所有物品使用同一套挥砍动画。
+						//
+						// 若日后要重新启用作者的斧头动画：把下面这行加回来即可
+						//   { "attack_rotation_custom_axe": "variable.ega_is_axe_item||variable.ega_is_tool_item" }
+						// 所有手持物共用一条挥砍，不再按物品分类。
+						//
+						// 演进过程（三次失败的记录）：
+						//   1) 原包按 tag 分支，但 'minecraft:is_sword' / 'is_axe' 这类 tag
+						//      在当前游戏数据里查不到 —— 剑和斧其实一直走的是通用回退挥砍。
+						//   2) 我补了物品短名兜底，分支首次真正生效，反而暴露出作者那条斧头
+						//      曲线自身的缺陷（前 5% 转满 50 度、位置单调不归零）。
+						//   3) 我两次自创数值去改斧头，都制造出新的瞬跳。
+						// 结论：Java 本体对所有物品使用同一套挥砍，本包照做即可。
+						// 唯一被验证「符合 Java 观感」的曲线是作者那条剑动画，
+						// 现已作为通用挥砍（见 animations/java_swing.animation.json）。
+						{
+							"first_person_attack_rotation": "!(variable.ega_is_mace_item||variable.ega_is_empty_hand)"
+						},
+						{
+							"attack_rotation_custom_mace": "variable.ega_is_mace_item"
+						},
+						{
+							// 空手用 Bedrock 原版挥砍（支点在肩）。
+							// 先前用的 attack_rotation_custom_hand 是 Java 数值，但 Java 以「手」为
+							// 旋转原点、Bedrock 骨骼以「肩」为支点，装不上，方向/支点都不对。
+							"attack_rotation_vanilla_hand": "variable.ega_is_empty_hand"
+						}
+					],
+					"transitions": [
+						{
+							"vr_attack": "variable.is_using_vr"
+						}
+					]
+				},
+				"vr_attack": {
+					"animations": [
+						"first_person_vr_attack_rotation"
+					],
+					"transitions": [
+						{
+							"default": "!variable.is_using_vr"
+						}
+					]
+				}
+			}
+		},
+		// 剑的冷却 / 抬手。
+		// 原来判定用的是 'minecraft:is_sword' —— 该 tag 在当前游戏数据里查不到，
+		// 于是「进入条件」恒为假、「退出条件」恒为真（!(假)），这条动画从未播放过。
+		// 改用物品短名判定后它才真正生效。
+		// 空手的抬手 / 冷却。上升 = 冷却 - 下落 = 0.25 - 0.15 = 0.10 秒。
+		// 这条必须带 is_first_person —— 手臂是全局骨骼、第三人称共用，
+		// 漏掉会把第三人称下空手玩家的手臂也带上（上一轮就是这么错的）。
+		"controller.animation.cooldown_hand": {
+			"initial_state": "hand",
+			"states": {
+				"hand": {
+					"animations": [
+						{
+							"first_person_hand_cooldown": "variable.is_first_person&&variable.ega_is_empty_hand"
+						}
+					],
+					"transitions": [
+						{
+							"not_hand": "variable.attack_time||!variable.ega_is_empty_hand"
+						}
+					]
+				},
+				"not_hand": {
+					"transitions": [
+						{
+							"hand": "!variable.attack_time"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.cooldown_sword": {
+			"initial_state": "sword",
+			"states": {
+				"sword": {
+					"animations": [
+						{
+							"first_person_sword_cooldown": "variable.is_first_person&&variable.ega_is_sword_item"
+						}
+					],
+					"transitions": [
+						{
+							"not_sword": "variable.attack_time||!variable.ega_is_sword_item"
+						}
+					]
+				},
+				"not_sword": {
+					"transitions": [
+						{
+							"sword": "!variable.attack_time"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.cooldown_axe": {
+			"initial_state": "axe",
+			"states": {
+				// 斧按 Java 攻击速度分三档，各用一条不同长度的抬手动画。
+				// 原来用的是 'minecraft:is_axe'/'is_trident' tag —— 同样查不到，
+				// 且退出条件 !(假) 恒为真，进了状态也会当帧被踢出，动画根本播不完。
+				// 注：原判定里还捎带了三叉戟，这里没有保留 —— 三叉戟 Java 攻速 1.1（冷却 0.909）
+				//     与斧都不同，要加的话应单开一条，等你定。
+				"axe": {
+					"animations": [
+						{
+							"first_person_axe_080_cooldown": "variable.is_first_person&&variable.ega_is_axe_080"
+						},
+						{
+							"first_person_axe_090_cooldown": "variable.is_first_person&&variable.ega_is_axe_090"
+						},
+						{
+							"first_person_axe_100_cooldown": "variable.is_first_person&&variable.ega_is_axe_100"
+						},
+						{
+							// 三叉戟 Java 攻速 1.1（冷却 0.909 / 上升 0.609），三档斧都对不上，单列
+							"first_person_trident_cooldown": "variable.is_first_person&&variable.ega_is_trident_item"
+						}
+					],
+					"transitions": [
+						{
+							"not_axe": "variable.attack_time||!variable.ega_is_axe_group"
+						}
+					]
+				},
+				"not_axe": {
+					"transitions": [
+						{
+							"axe": "!variable.attack_time"
+						}
+					]
+				}
+			}
+		},
+		// 工具类（镐 / 锹 / 锄）的抬手 / 冷却动画。
+		//
+		// 原包只为剑 / 斧 / 锤做了冷却动画，工具没有入口，所以工具挥完之后
+		// 手臂直接回位、没有抬手过程。这里把工具接进斧头那条冷却动画
+		// （也就是之前定的「工具应该与斧头差不多」），不新增任何自创数值。
+		//
+		// 顺带记录一个我没有擅自改动的问题：controller.animation.cooldown_sword
+		// 与 controller.animation.cooldown_axe 的判定用的是 'minecraft:is_sword' /
+		// 'minecraft:is_axe' / 'minecraft:is_trident'，这些 tag 在当前游戏数据里
+		// 都查不到，所以那两条冷却动画实际上从未播放过 —— 三件武器里只有锤
+		// （用物品名判定）是活的。要不要按同样办法修它们，等你定。
+		"controller.animation.cooldown_tool": {
+			"initial_state": "tool",
+			"states": {
+				"tool": {
+					"animations": [
+						{
+							"first_person_pickaxe_cooldown": "variable.is_first_person&&variable.ega_is_pickaxe"
+						},
+						{
+							"first_person_tool_cooldown": "variable.is_first_person&&(variable.ega_is_shovel||variable.ega_is_hoe_slow)"
+						},
+						{
+							"first_person_hoe_iron_cooldown": "variable.is_first_person&&variable.ega_is_hoe_iron"
+						},
+						{
+							"first_person_hoe_gem_cooldown": "variable.is_first_person&&variable.ega_is_hoe_gem"
+						}
+					],
+					"transitions": [
+						{
+							"not_tool": "variable.attack_time||!variable.ega_is_tool_item"
+						}
+					]
+				},
+				"not_tool": {
+					"transitions": [
+						{
+							"tool": "!variable.attack_time"
+						}
+					]
+				}
+			}
+		},
+		// 矛的抬手 / 冷却动画（GeyserRefine 新增）。
+		// 判定沿用现有冷却控制器：攻击中（attack_time 为真）或手持物变化时退出，
+		// 挥砍结束（!attack_time）后回到 spear 状态播放对应档位的抬手动画。
+		"controller.animation.cooldown_spear": {
+			"initial_state": "spear",
+			"states": {
+				"spear": {
+					"animations": [
+						{
+							"first_person_spear_wooden_cooldown": "variable.is_first_person&&variable.ega_is_spear_wooden"
+						},
+						{
+							"first_person_spear_stone_cooldown": "variable.is_first_person&&variable.ega_is_spear_stone"
+						},
+						{
+							"first_person_spear_copper_cooldown": "variable.is_first_person&&variable.ega_is_spear_copper"
+						},
+						{
+							"first_person_spear_iron_golden_cooldown": "variable.is_first_person&&variable.ega_is_spear_iron_golden"
+						},
+						{
+							"first_person_spear_diamond_cooldown": "variable.is_first_person&&variable.ega_is_spear_diamond"
+						},
+						{
+							"first_person_spear_netherite_cooldown": "variable.is_first_person&&variable.ega_is_spear_netherite"
+						}
+					],
+					"transitions": [
+						{
+							"not_spear": "variable.attack_time||!variable.ega_is_spear_item"
+						}
+					]
+				},
+				"not_spear": {
+					"transitions": [
+						{
+							"spear": "!variable.attack_time"
+						}
+					]
+				}
+			}
+		},
+		"controller.animation.cooldown_mace": {
+			"initial_state": "mace",
+			"states": {
+				"mace": {
+					"animations": [
+						{
+							"first_person_mace_cooldown": "variable.is_first_person&&query.get_equipped_item_name('main_hand')=='mace'"
+						}
+					],
+					"transitions": [
+						{
+							"not_mace": "variable.attack_time"
+						}
+					]
+				},
+				"not_mace": {
+					"transitions": [
+						{
+							"mace": "!variable.attack_time"
+						}
+					]
+				}
+			}
+		}
+	}
+}

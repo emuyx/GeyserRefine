@@ -4,6 +4,8 @@ import com.emuyx.geyserrefine.extension.GeyserRefineConfig;
 import com.emuyx.geyserrefine.extension.GeyserRefineExtension;
 import com.emuyx.geyserrefine.extension.PvpReach;
 import com.emuyx.geyserrefine.extension.SprintAssist;
+import com.emuyx.geyserrefine.extension.combat.AttackStrength;
+import com.emuyx.geyserrefine.extension.combat.CombatPackSupport;
 import com.emuyx.geyserrefine.extension.spear.SpearSounds;
 import com.emuyx.geyserrefine.extension.storage.ToastSettingsStorage;
 import org.cloudburstmc.math.vector.Vector3f;
@@ -47,15 +49,25 @@ public class GeyserRefineInventoryTransactionTranslator extends BedrockInventory
         boolean hitSound = hitSoundEnabled(session);
         String spearId = spearFix ? SpearSounds.heldSpearId(session) : null;
 
+        boolean attackPacket = packet.getTransactionType() == InventoryTransactionType.ITEM_USE_ON_ENTITY
+                && packet.getActionType() == ACTION_ATTACK;
+        boolean combatPack = CombatPackSupport.isActive(session);
+        boolean strongHit = true;
+        // Measure attack strength BEFORE super.translate: Geyser resets lastHitTime while
+        // processing the hit. With the combat pack, only full-strength attacks get the
+        // supplementary immediate strong sound; the server's Java sound packets handle the rest.
+        if (attackPacket && combatPack) {
+            strongHit = AttackStrength.attackStrengthBeforeHit(session) >= AttackStrength.STRONG_THRESHOLD;
+        }
+
         // ---- 命中音效：普通攻击 ----
-        if (packet.getTransactionType() == InventoryTransactionType.ITEM_USE_ON_ENTITY
-                && packet.getActionType() == ACTION_ATTACK) {
+        if (attackPacket) {
             if (spearFix && spearId != null && SpearSounds.wasRecentThrust(session)) {
                 if (hitSound) {
                     SpearSounds.playHit(session, spearId);   // 矛：专属命中音
                 }
-            } else if (hitSound) {
-                playStrong(session);                         // 其它：每次击中都播，无冷却
+            } else if (hitSound && (!combatPack || strongHit)) {
+                playStrong(session);                         // 其它：未装战斗包时每次都播；装包后按攻击强度门控
             }
         }
 
