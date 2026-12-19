@@ -5,9 +5,11 @@ on:
     branches: [ main ]
   pull_request:
   workflow_dispatch:
+  release:
+    types: [ published ]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-${{ github.ref }}
@@ -30,7 +32,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build
+      - name: Build extension and resource packs
         run: |
           chmod +x gradlew
           ./gradlew clean build --no-daemon --stacktrace
@@ -41,3 +43,23 @@ jobs:
           name: GeyserRefine
           path: build/libs/GeyserRefine.jar
           if-no-files-found: error
+
+      - name: Upload combat resource packs
+        uses: actions/upload-artifact@v4
+        with:
+          name: GeyserRefine-CombatPacks
+          path: |
+            build/resourcepacks/GeyserRefineCombatPack.mcpack
+            build/resourcepacks/GeyserRefineCombatPack-Netease.mcpack
+          if-no-files-found: error
+
+      - name: Attach artifacts to GitHub Release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.release.tag_name }}
+          files: |
+            build/libs/GeyserRefine.jar
+            build/resourcepacks/GeyserRefineCombatPack.mcpack
+            build/resourcepacks/GeyserRefineCombatPack-Netease.mcpack
+          fail_on_unmatched_files: true
